@@ -8,7 +8,7 @@ const L = { pm: $('#l-pm'), app: $('#l-app'), cases: $('#l-cases'), kl: $('#l-kl
 const KEY = 'nz-save-1', OKEY = 'nz-opt', DAYS = 10;
 let S = null;
 const R = { modal: null, app: null, menu: null, bub: null, bubT: 0, tut: -1, spawn: 0, fresh: 0, prHero: null, mood: 0, splash: true, h: null, b: null };
-let opt = { mute: false, hot: false };
+let opt = { mute: false, hot: false, mus: true };
 
 /* ---------- Kleinkram ---------- */
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -44,7 +44,31 @@ const SND = {
   cash: () => { tone(1568, 0, .06); tone(2093, .06, .16); }, tada: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .32, 'triangle', .07)),
   stamp: () => { tone(90, 0, .25, 'sawtooth', .12); tone(60, .02, .3, 'square', .1); }, tick: () => tone(1000, 0, .04, 'square', .04),
 };
-function snd(k) { if (opt.mute) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); SND[k] && SND[k](); } catch (e) {} }
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && !document.hidden) AC.resume(); } catch (e) {} return AC; }
+function snd(k) { if (opt.mute || !audio()) return; try { SND[k] && SND[k](); } catch (e) {} }
+
+/* ---------- Musik: Warteschleife in C-Dur, bei knapper Frist schneller ---------- */
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const MCH = [[48, 59, 64, 67], [45, 60, 64, 67], [50, 60, 65, 69], [43, 59, 62, 65]];
+const MEL = [[76, 0, 79, 76, 0, 74, 72, 0], [72, 0, 76, 72, 0, 69, 0, 0], [77, 0, 81, 77, 0, 76, 74, 0], [74, 0, 71, 0, 74, 0, 79, 0],
+  [84, 0, 83, 79, 0, 76, 0, 79], [81, 0, 79, 76, 0, 72, 0, 0], [77, 0, 76, 74, 0, 77, 81, 0], [79, 0, 0, 74, 71, 0, 67, 0]];
+const MUS = { t: 0, i: 0, loop: 0 };
+function mnote(m, t, d, type, v) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = hz(m); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03); }
+function music() {
+  if (!AC || opt.mute || !opt.mus || AC.state !== 'running' || document.hidden) return;
+  const urgent = S && !R.splash && S.phase === 'day' && !paused() && S.open.some(o => o.left / o.total < .28);
+  const e = 60 / (urgent ? 144 : 106) / 2;
+  if (MUS.t < AC.currentTime) MUS.t = AC.currentTime + .06;
+  while (MUS.t < AC.currentTime + .3) {
+    const bar = MUS.i >> 3, pos = MUS.i & 7, c = MCH[bar % 4], t = MUS.t;
+    if (pos === 0 || pos === 4) mnote(c[0] - 12, t, e * 1.7, 'triangle', .085);
+    if (pos === 3 || pos === 7) mnote(c[0] - 5, t, e * .9, 'triangle', .07);
+    if (pos === 2 || pos === 5) for (let k = 1; k < 4; k++) mnote(c[k], t, e * .8, 'square', .011);
+    if (pos % 2) mnote(96, t, .03, 'square', .006);
+    const m = MUS.loop % 3 === 2 ? 0 : MEL[bar][pos]; if (m) mnote(m, t, e * 1.8, 'square', .026);
+    MUS.t += e * (pos % 2 ? .9 : 1.1); MUS.i = (MUS.i + 1) % 64; if (!MUS.i) MUS.loop++;
+  }
+}
 
 /* ---------- Bausteine ---------- */
 const win = (cls, title, body, style = '', attr = '') => `<div class="win ${cls}" style="${style}" ${attr}><div class="wi"><div class="tb"><span class="sys"></span>${title}<span class="mm a"></span><span class="mm b"></span></div>${body}</div></div>`;
@@ -52,7 +76,16 @@ const dlg = (title, body, style = '', cls = '') => `<div class="win dlg ${cls}" 
 const bar = (v, cls = '') => `<div class="bar ${cls}"><i style="width:${clamp(v)}%"></i></div>`;
 const chipHtml = ch => (ch && ch.length ? `<div class="fx">${ch.map(c => `<span class="${c[1] ? 'g' : 'r'}">${c[0]}</span>`).join('')}</div>` : '');
 
-function fit() { const s = Math.min(innerWidth / 640, innerHeight / 480); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+let PORT = false, SH = 480, READY = false;
+function fit() {
+  const de = document.documentElement, vw = de.clientWidth || innerWidth, vh = de.clientHeight || innerHeight;
+  const p = vw / vh < .8, w = p ? 320 : 640, h = p ? Math.max(500, Math.min(760, Math.round(320 * vh / vw))) : 480;
+  const s = Math.min(vw / w, vh / h);
+  stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.setProperty('--sh', h + 'px');
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  const ch = p !== PORT || h !== SH; PORT = p; SH = h; stage.classList.toggle('port', p);
+  if (ch && READY && !R.splash) rAll();
+}
 
 /* ---------- Spielstand ---------- */
 function fresh(seed) {
@@ -225,7 +258,7 @@ const nr = o => `${String(o.n).padStart(4, '0')}/${S.day}`;
 function clockStr() { const m = S.phase === 'day' ? Math.round((S.total ? S.doneToday / S.total : 0) * 480 / 5) * 5 : 480; return `${String(8 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 function rHud() {
   if (!S) { L.pm.innerHTML = ''; return; }
-  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Käpt’n Klammer abschalten', 1]], hilfe: [['kl', 'Tipp von Käpt’n Klammer'], ['about', 'Info…']] };
+  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Käpt’n Klammer abschalten', 1]], hilfe: [['kl', 'Tipp von Käpt’n Klammer'], ['about', 'Info…']] };
   const left = { datei: 0, opt: 44, hilfe: 108 };
   const drop = R.menu ? `<div class="drop" style="left:${left[R.menu]}px">${menus[R.menu].map(m => (m ? `<div class="${m[2] ? 'dis' : ''}" data-act="${m[0]}">${m[1]}</div>` : '<hr>')).join('')}</div>` : '';
   const m = (k, t) => `<span class="${R.menu === k ? 'on' : ''}" data-act="menu" data-arg="${k}"><u>${t[0]}</u>${t.slice(1)}</span>`;
@@ -233,13 +266,13 @@ function rHud() {
   const hud = `<div class="cell ${S.kasse < 0 ? 'alarm' : ''}">Kasse <b class="${S.kasse < 0 ? 'neg' : ''}">${eur(S.kasse)}</b></div>
     <div class="cell ${S.ruf <= 20 ? 'alarm' : ''}">Ruf ${bar(S.ruf)}<b>${S.ruf}</b></div>
     <div class="cell ${S.verd >= 75 ? 'alarm' : ''}">Verdacht ${bar(S.verd, 'r')}<b>${S.verd}</b></div>
-    <div class="cell ${S.streik >= 75 ? 'alarm' : ''}">Streiklaune ${bar(S.streik, 'r')}<b>${S.streik}</b></div>
+    <div class="cell ${S.streik >= 75 ? 'alarm' : ''}">${PORT ? 'Streik' : 'Streiklaune'} ${bar(S.streik, 'r')}<b>${S.streik}</b></div>
     ${S.phase === 'abend' ? `<button class="btn def" data-act="next">${S.day >= DAYS ? 'Zur Abschlussprüfung ▶' : 'Nächster Arbeitstag ▶'}</button>` : `<div class="cell" style="margin-left:auto">Posteingang <b>${post}</b></div>`}`;
-  const icons = [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length]];
-  L.pm.innerHTML = win('pm', 'Programm-Manager – Amt für Heldenangelegenheiten', `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${DAYS} · ${clockStr()} Uhr</span>${drop}</div><div class="hud">${hud}</div>`)
+  const icons = PORT ? [['akte', 'Akte'], ['presse', 'Presse'], ['merch', 'Merch'], ['klein', 'Anzeigen', S.fundus.length]] : [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length]];
+  L.pm.innerHTML = win('pm', PORT ? 'Amt für Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten', `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${DAYS} · ${clockStr()} Uhr</span>${drop}</div><div class="hud">${hud}</div>`)
     + win('grp', 'Programme', `<div class="gb">${icons.map(i => `<div class="ico" data-act="app" data-arg="${i[0]}"><img src="${ico(i[0])}"><span>${i[1]}</span>${i[2] ? `<b class="n">${i[2]}</b>` : ''}</div>`).join('')}</div>`);
 }
-function caseHtml(o, top) {
+function caseHtml(o, top, idx) {
   const c = D.cases[o.id], img = c.ic ? ico(c.ic) : por(o.hid), opts = caseOpts(o);
   const cards = c.cast ? `<div class="cands">${S.cands.map(id => `<div class="cand"><img src="${por(id)}"><b>${H(id).name}</b><br>${H(id).cv}</div>`).join('')}</div>` : '';
   const f = clamp(1 - o.left / o.total, 0, 1);
@@ -247,12 +280,12 @@ function caseHtml(o, top) {
     <div class="ct">${c.ic === 'finn' ? 'Hi,' : 'Sehr geehrte Sachbearbeitung,'}<br>${fill(c.t, o.hid)}${cards}<div class="sig">${c.sig || ''}</div></div>
     <div class="frist">Frist: <div class="prog ${f > .72 ? 'hotp' : ''}"><i style="width:calc(${f * 100}% - 2px)"></i></div></div></div>
     <div class="cbtns">${opts.map((op, i) => `<button class="btn" data-act="opt" data-arg="${o.n},${i}">${top ? `<u>${i + 1}</u>&nbsp; ` : ''}${fill(op[0], o.hid)}</button>`).join('')}</div>`;
-  return win(`case ${top ? '' : 'off'} ${R.fresh === o.n ? 'new' : ''}`, `Vorgang ${nr(o)}`, body, `left:${122 + o.slot * 26}px;top:${70 + o.slot * 18}px`, `data-n="${o.n}"`);
+  return win(`case ${top ? '' : 'off'} ${R.fresh === o.n ? 'new' : ''}`, `Vorgang ${nr(o)}`, body, `--s:${PORT ? idx : o.slot}`, `data-n="${o.n}"`);
 }
 function rCases() {
   if (!S) { L.cases.innerHTML = ''; return; }
-  L.cases.innerHTML = S.open.map((o, i) => caseHtml(o, i === S.open.length - 1)).join(''); R.fresh = 0;
-  L.cases.querySelectorAll('.case').forEach(el => { const t = el.offsetTop, h = el.offsetHeight; if (t + h > 476) el.style.top = Math.max(60, 476 - h) + 'px'; });
+  L.cases.innerHTML = S.open.map((o, i) => caseHtml(o, i === S.open.length - 1, i)).join(''); R.fresh = 0;
+  L.cases.querySelectorAll('.case').forEach(el => { const t = el.offsetTop, h = el.offsetHeight, lim = PORT ? SH - 64 : 476; if (t + h > lim) el.style.top = Math.max(PORT ? 86 : 60, lim - h) + 'px'; });
 }
 function rModal() { L.modal.classList.toggle('on', !!R.modal); L.modal.innerHTML = R.modal ? R.modal.html : ''; }
 function rKl() {
@@ -345,6 +378,7 @@ const acts = {
   quit() { save(); title(); },
   menu(k) { R.menu = R.menu === k ? null : k; snd('click'); rHud(); },
   save() { R.menu = null; const ok = save(); rHud(); say(ok ? K.save : 'Speichern fehlgeschlagen: Dieser Browser gibt mir keinen Aktenschrank. Typisch.', ok ? 0 : 2, 6); },
+  mus() { opt.mus = !opt.mus; store.set(OKEY, opt); R.menu = null; rHud(); audio(); say(opt.mus ? 'Die Warteschleifenmusik läuft wieder. Sie werden gleich verbunden. Nicht.' : 'Musik aus. Die Stille ist jetzt Ihre Verantwortung.', 0, 6); },
   mute() { opt.mute = !opt.mute; store.set(OKEY, opt); R.menu = null; rHud(); snd('ding'); },
   hot() { opt.hot = !opt.hot; store.set(OKEY, opt); stage.classList.toggle('hot', opt.hot); R.menu = null; rHud(); say(opt.hot ? 'Farbschema „Hotdog-Stand“. Der Betriebsarzt ist informiert.' : 'Zurück zu Behördengrau. Ihre Augen danken es Ihnen formlos.', opt.hot ? 2 : 0, 6); },
   nokl() { R.menu = null; rHud(); say('Diese Option ist aus Gründen der Barrierefreiheit gesperrt. Ich bleibe.', 1, 6); },
@@ -411,10 +445,13 @@ addEventListener('keydown', e => {
   if (R.tut >= 0) { if (e.key === 'Enter') acts.tut(); return; }
   if (S && S.phase === 'day' && S.open.length && /^[123]$/.test(e.key)) choose(S.open[S.open.length - 1].n, +e.key - 1);
 });
-addEventListener('resize', fit);
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); addEventListener('load', fit);
 
 opt = Object.assign(opt, store.get(OKEY) || {}); stage.classList.toggle('hot', opt.hot);
 stage.style.backgroundImage = `url(${A.tile().toDataURL()})`;
-fit(); title(); setInterval(tick, 100);
+{ const l = document.createElement('link'); l.rel = 'icon'; l.href = ico('akte'); document.head.appendChild(l); }
+fit(); title(); READY = true; setInterval(tick, 100); setInterval(music, 90);
+addEventListener('pointerdown', () => { if (!opt.mute) audio(); }, true);
+document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume(); } catch (e) {} });
 window.NZ = { get S() { return S; }, R, acts, D, choose, nextDay, tick, start(seed) { begin(fresh(seed)); startDay(); } };
 })();
