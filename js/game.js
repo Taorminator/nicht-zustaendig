@@ -271,6 +271,7 @@ function rHud() {
   const icons = PORT ? [['akte', 'Akte'], ['presse', 'Presse'], ['merch', 'Merch'], ['klein', 'Anzeigen', S.fundus.length]] : [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length]];
   L.pm.innerHTML = win('pm', PORT ? 'Amt für Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten', `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${DAYS} · ${clockStr()} Uhr</span>${drop}</div><div class="hud">${hud}</div>`)
     + win('grp', 'Programme', `<div class="gb">${icons.map(i => `<div class="ico" data-act="app" data-arg="${i[0]}"><img src="${ico(i[0])}"><span>${i[1]}</span>${i[2] ? `<b class="n">${i[2]}</b>` : ''}</div>`).join('')}</div>`);
+  { const d = L.pm.querySelector('.drop'), o = L.pm.querySelector('.menubar span.on'); if (d && o) d.style.left = o.offsetLeft + 'px'; }
 }
 function caseHtml(o, top, idx) {
   const c = D.cases[o.id], img = c.ic ? ico(c.ic) : por(o.hid), opts = caseOpts(o);
@@ -451,7 +452,14 @@ opt = Object.assign(opt, store.get(OKEY) || {}); stage.classList.toggle('hot', o
 stage.style.backgroundImage = `url(${A.tile().toDataURL()})`;
 { const l = document.createElement('link'); l.rel = 'icon'; l.href = ico('akte'); document.head.appendChild(l); }
 fit(); title(); READY = true; setInterval(tick, 100); setInterval(music, 90);
-addEventListener('pointerdown', () => { if (!opt.mute) audio(); }, true);
+addEventListener('pointerdown', e => {
+  if (!opt.mute) audio();
+  // Offenes Menü sofort schließen, sobald irgendwo anders hingetippt wird (ohne Neuaufbau, damit der Klick sein Ziel behält)
+  if (R.menu && !(e.target.closest && e.target.closest('.menubar'))) {
+    const inDrop = e.target.closest && e.target.closest('.drop'); if (inDrop) return;
+    R.menu = null; L.pm.querySelectorAll('.drop').forEach(d => d.remove()); L.pm.querySelectorAll('.menubar span.on').forEach(x => x.classList.remove('on'));
+  }
+}, true);
 document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume(); } catch (e) {} });
 window.NZ = { get S() { return S; }, R, acts, D, choose, nextDay, tick, start(seed) { begin(fresh(seed)); startDay(); } };
 })();

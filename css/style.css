@@ -229,3 +229,13 @@ b { font-weight: 700; }
 .port .smenu { left: 16px; top: 196px; width: 288px; }
 .port .splash .kl { right: 12px; bottom: 14px; width: 128px; height: 160px; }
 .port .splash .bub { right: 146px; bottom: 96px; width: 150px; }
+
+/* Touch-Geräte: kein hängenbleibender Hover-Zustand nach dem Antippen */
+@media (hover: none) {
+  .menubar > span:not(.on):hover { background: none; color: #000; }
+  .drop div:hover { background: #fff; color: #000; }
+  .drop div:active { background: var(--sel); color: #fff; }
+  .btn:hover { background: #c0c0c0; }
+  .ico:hover span { background: none; color: #000; }
+  .list div.own:not(.sel):hover { background: none; }
+}
