@@ -1,0 +1,4 @@
+# Suchmaschinen und Crawler: nichts aus diesem Ordner indexieren (gilt auch für Skripte und Trailer)
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
