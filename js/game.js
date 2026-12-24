@@ -377,7 +377,7 @@ const acts = {
   new2() { const q = new URLSearchParams(location.search).get('seed'); begin(fresh(q ? +q : (Date.now() % 1e9) | 0)); startDay(); },
   cont() { const sv = store.get(KEY); if (!sv) return; begin(sv); S.open.forEach(o => { o.left = o.total; o.warned = 0; }); R.spawn = 1.5; if (S.phase === 'report') S.phase = 'abend'; rAll(); say(`Willkommen zurück. Es ist ${D.days[S.day - 1]}, Tag ${S.day}. Nichts hat sich von selbst erledigt.`, 0, 6); },
   quit() { save(); title(); },
-  menu(k) { R.menu = R.menu === k ? null : k; snd('click'); rHud(); },
+  menu(k) { R.menu = R.menu === k ? null : k; snd('click'); rHud(); repaint(); },
   save() { R.menu = null; const ok = save(); rHud(); say(ok ? K.save : 'Speichern fehlgeschlagen: Dieser Browser gibt mir keinen Aktenschrank. Typisch.', ok ? 0 : 2, 6); },
   mus() { opt.mus = !opt.mus; store.set(OKEY, opt); R.menu = null; rHud(); audio(); say(opt.mus ? 'Die Warteschleifenmusik läuft wieder. Sie werden gleich verbunden. Nicht.' : 'Musik aus. Die Stille ist jetzt Ihre Verantwortung.', 0, 6); },
   mute() { opt.mute = !opt.mute; store.set(OKEY, opt); R.menu = null; rHud(); snd('ding'); },
@@ -433,9 +433,11 @@ const acts = {
   },
 };
 
+// Erzwingt ein vollständiges Neuzeichnen der Bühne (gegen stehenbleibende Menüreste auf Handy-Browsern)
+function repaint() { stage.style.opacity = '.999'; requestAnimationFrame(() => requestAnimationFrame(() => { stage.style.opacity = ''; })); }
 stage.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'), ce = e.target.closest('.case');
-  if (R.menu && !(a && (a.dataset.act === 'menu' || a.closest('.drop')))) { R.menu = null; rHud(); }
+  if (R.menu && !(a && (a.dataset.act === 'menu' || a.closest('.drop')))) { R.menu = null; rHud(); repaint(); }
   const ae = e.target.closest('.app'); if (ae || ce) L.app.classList.toggle('front', !!ae);
   if (ce && S && !R.modal) { const n = +ce.dataset.n, i = S.open.findIndex(o => o.n === n); if (i >= 0 && i < S.open.length - 1) { S.open.push(S.open.splice(i, 1)[0]); snd('click'); rCases(); return; } }
   if (!a || a.disabled || a.classList.contains('dis') && a.dataset.act !== 'nokl') return;
@@ -457,7 +459,7 @@ addEventListener('pointerdown', e => {
   // Offenes Menü sofort schließen, sobald irgendwo anders hingetippt wird (ohne Neuaufbau, damit der Klick sein Ziel behält)
   if (R.menu && !(e.target.closest && e.target.closest('.menubar'))) {
     const inDrop = e.target.closest && e.target.closest('.drop'); if (inDrop) return;
-    R.menu = null; L.pm.querySelectorAll('.drop').forEach(d => d.remove()); L.pm.querySelectorAll('.menubar span.on').forEach(x => x.classList.remove('on'));
+    R.menu = null; L.pm.querySelectorAll('.drop').forEach(d => d.remove()); L.pm.querySelectorAll('.menubar span.on').forEach(x => x.classList.remove('on')); repaint();
   }
 }, true);
 document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume(); } catch (e) {} });

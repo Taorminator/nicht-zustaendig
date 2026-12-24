@@ -12,6 +12,9 @@ html, body { height: 100%; background: #000; overflow: hidden; touch-action: man
 }
 #stage.hot { --face: #ff0000; --facetx: #ffff00; --title: #000; --titletx: #ffff00; --frame: #ffff00; --sel: #ff0000; }
 #stage > div { position: absolute; left: 0; top: 0; width: 100%; }
+/* Ebenen füllen die ganze Bühne: Ohne Höhe ragten Fenster und Menüs aus einer 0 px hohen Ebene heraus, manche Handy-Browser ließen dann beim Schließen Bildreste stehen */
+#l-pm, #l-app, #l-cases { height: 100%; pointer-events: none; }
+#l-pm > *, #l-app > *, #l-cases > * { pointer-events: auto; }
 #l-pm { z-index: 10; } #l-app { z-index: 20; } #l-cases { z-index: 30; } #l-kl { z-index: 25; } #l-modal { z-index: 900; } #l-full { z-index: 950; }
 img { image-rendering: pixelated; display: block; }
 b { font-weight: 700; }
