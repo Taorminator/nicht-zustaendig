@@ -106,7 +106,7 @@ const scam = { n: 'Ingenieur_Smith_Bohrinsel', open: 'Hello dear Verkäufer, bin
 const c = {};
 
 c.d1boss = { from: 'Dr. Gundula Strenge-Kleinschmidt, Amtsleitung', re: 'Willkommen (unter Vorbehalt)', ic: 'amt',
-  t: 'herzlich willkommen im Amt für Heldenangelegenheiten. Ihr Vorgänger ist nach drei Wochen ausgeschieden (Burnout, aber ordnungsgemäß beantragt). Die Kasse ist fast leer, die Helden sind teuer, die Akten liegen links. Ich bin bis auf Weiteres im Homeoffice und nicht erreichbar. Eine Bitte: Fallen Sie nicht auf.',
+  t: 'herzlich willkommen im Innendienst Spezialkräfte. Ihr Vorgänger ist nach drei Wochen ausgeschieden (Burnout, aber ordnungsgemäß beantragt). Die Kasse ist fast leer, die Helden sind teuer, die Akten liegen links. Ich bin bis auf Weiteres im Homeoffice und nicht erreichbar. Eine Bitte: Fallen Sie nicht auf.',
   sig: 'LG (dienstlich)', frist: 70,
   o: [['Zur Kenntnis genommen.', 'Sie quittieren den Empfang in dreifacher Ausfertigung. Der Durchschlag ist rosa. Niemand weiß, warum.', {}],
       ['Rückfrage: Gibt es eine Einarbeitung?', 'Automatische Antwort: „Ich bin derzeit nicht im Büro. In dringenden Fällen wenden Sie sich bitte an sich selbst.“', {}],
@@ -343,6 +343,38 @@ c.rRuhe = { from: 'Herr Motzki, Anwohner', re: 'Überschallknall in der Mittagsr
       ['Protokoll wegen Formfehlern zurückschicken', 'Seite 14 war nicht unterschrieben. Herr Motzki schreibt jetzt mit Durchschlag. An den Petitionsausschuss.', { verd: 3, ruf: -2 }]],
   miss: ['Herr Motzki hat eine Bürgerinitiative gegründet: „Ruhe am Himmel e.V.“. Sie hat schon 300 Mitglieder und einen Stand vor Ihrem Eingang.', { ruf: -5 }] };
 
+c.p5wolf = { from: 'Kanzlei Winkel & Zug (in 14 Sachen)', re: 'Wolf-René: Kostennote Nr. 14 (diesen Monat)', ic: 'amt',
+  t: 'Ihr Außendienstmitarbeiter Wolf-René (Krallen, befristet, EG 6) hat erneut „etwas zu fest“ zugeschlagen. Diesmal traf es einen Taschendieb, zwei Parkuhren und die Fassade der Sparkasse. Unsere Kostennote liegt bei. Wir empfehlen dringend eine Maßnahme. Wir empfehlen sie ungern, wir leben davon.',
+  sig: 'Hochachtungsvoll, nach Stundensatz', frist: 60,
+  o: [['Anti-Aggressions-Seminar „Ich und meine Krallen“ (1.400 €)', 'Drei Tage Stuhlkreis in Bad Salzuflen. Wolf-René kann jetzt Ich-Botschaften. Vor jedem Schlag sagt er: „Ich spüre da gerade einen Impuls.“ Dann schlägt er halb so fest. Die Kanzlei hat Kurzarbeit angemeldet.', { kasse: -1400, ruf: 4, verd: -3 }],
+      ['Hundeschule „Pfotenglück“, Welpengruppe (89 €)', 'Wolf-René besteht mit Auszeichnung. Er kann „Sitz“, „Platz“ und „Aus“. „Aus“ klappt sogar mitten in der Festnahme, sofern jemand ein Leckerli dabeihat. Die Streife führt ab sofort Leberwurst mit. Sie ist als Einsatzmittel inventarisiert.', { kasse: -89, ruf: 2, streik: 3 }],
+      ['Kostennote zahlen, nichts ändern (900 €)', 'Sie zahlen. Wolf-René verspricht Besserung und zerreißt dabei versehentlich das Protokoll, den Stift und den Tisch. Kostennote Nr. 15 ist unterwegs.', { kasse: -900, later: [2, 'pwolf2'] }]],
+  miss: ['Die Kanzlei hat die Frist notiert. Und die Verzugszinsen. Und einen „Aufwand für das Notieren“. Wolf-René bleibt, wie er ist.', { kasse: -1200, verd: 2, later: [2, 'pwolf2'] }] };
+
+c.pwolf2 = { from: 'Kanzlei Winkel & Zug (in 19 Sachen)', re: 'Wolf-René: Sammelrechnung Nr. 15 bis 19', ic: 'amt',
+  t: 'der Einfachheit halber rechnen wir ab sofort wöchentlich ab. Wolf-René hat einem Falschparker „nur kurz die Meinung gesagt“. Das Fahrzeug ist jetzt zweiteilig. Wir fragen ein letztes Mal, und das ist für uns geschäftsschädigend: Maßnahme?',
+  sig: 'Hochachtungsvoll, nach Stundensatz (dieser Gruß: 12 €)', frist: 55,
+  o: [['Hundeschule, jetzt aber wirklich (89 €)', 'Wolf-René apportiert inzwischen Haftbefehle. Die Trainerin nennt ihn „verfressen, aber lernwillig“. So steht es jetzt auch in seiner Beurteilung.', { kasse: -89, ruf: 3 }],
+      ['Maulkorb, Dienstausführung (240 €)', 'Geprüft nach DIN, Größe „Mastiff/Sachbearbeiter“. Wolf-René trägt ihn mit Würde. Zugeschlagen hat er allerdings noch nie mit dem Mund.', { kasse: -240, ruf: -2, streik: 4 }],
+      ['Sammelrechnung zahlen (1.600 €)', 'Die Kanzlei bedankt sich mit einem Wandkalender. Jeder Monat zeigt eine Fassade, die es nicht mehr gibt.', { kasse: -1600 }]],
+  miss: ['Die Kanzlei hat gepfändet. Unter anderem den Kopierer. Wolf-René hat geholfen, ihn rauszutragen. Durch die Wand.', { kasse: -1900, verd: 3 }] };
+
+c.p6nickel = { from: 'Dr. Mull, Betriebsärztlicher Dienst', re: 'Pow Arranger Gelb: Nickelallergie (Attest anbei)', hero: 'pow', ic: 'norm',
+  t: 'bei Pow Arranger Gelb wurde eine Kontaktallergie gegen Nickel festgestellt. Nickel steckt im Helm, im Gürtel, im Reißverschluss und laut Etikett „in Spuren im gesamten Anzug“. Der Kollege ist im Kostüm nicht mehr einsetzbar. Sie sind verpflichtet, ihm einen leidensgerechten Arbeitsplatz anzubieten. Er schwillt bereits beim Gedanken an.',
+  sig: 'Gute Besserung (ihm, nicht Ihnen)', frist: 60,
+  o: [['Versetzung an die Pforte', 'Gelb sitzt jetzt am Empfang und fragt jeden Besucher nach seinem Anliegen. Im Kampfschrei-Ton, mit Pose. Die Besucherzahlen sinken spürbar. Die übrigen Pow Arrangers treten zu viert an und nennen es „Quartett-Formation“.', { st: { pow: -3 }, verd: -2, streik: -2 }],
+      ['Anzug aus Bio-Baumwolle, nickelfrei (1.100 €)', 'Der neue Anzug ist hautfreundlich, fair gehandelt und läuft bei 40 Grad ein. Gelb kämpft jetzt bauchfrei. Die Zielgruppe 14 bis 29 ist begeistert, der Betriebsarzt schaut weg.', { kasse: -1100, st: { pow: 5 } }],
+      ['Stabsstelle „Farbkonzept“ einrichten (Leitung: Gelb)', 'Gelb ist jetzt Beauftragter für Farbfragen, mit eigenem Stempel. Sein erster Vermerk: Beige sei „keine Farbe, sondern eine Haltung“. Beige hat Dienstaufsichtsbeschwerde eingelegt. In Beige.', { kasse: -300, ruf: 1, streik: 5 }]],
+  miss: ['Ohne Angebot gilt der Kollege als „dauerhaft leidend“. Er ist krankgeschrieben, bei vollen Bezügen, und postet Fotos aus dem Thermalbad. Hashtag: #nickelfrei.', { kasse: -600, st: { pow: -4 }, streik: 4 }] };
+
+c.p7mutter = { from: 'Personalstelle, Sachgebiet Abwesenheiten', re: 'She-Dog: Anzeige Mutterschutz (Wurf erwartet)', ic: 'amt',
+  t: 'die Kollegin She-Dog (Außendienst, Fährtenarbeit) hat ihre Schwangerschaft angezeigt. Erwartet werden sechs bis acht Kinder. Die Stelle wäre für die Dauer der Abwesenheit zu vertreten (Kosten siehe Anlage, bitte im Sitzen lesen). Die Haushaltsabteilung lässt ausrichten, eine „natürliche Lösung“ sei ihr am liebsten. Schriftlich festhalten wollte sie das nicht.',
+  sig: 'Wir gratulieren. Dienstlich.', frist: 60,
+  o: [['Vertretung ausschreiben (1.600 €)', 'Die Vertretung heißt Herr Mauz und ist befristet, Sachgrund: „Wurf“. She-Dog geht beruhigt in den Mutterschutz und schickt Fotos. Es sind sieben. Alle haben schon eine Personalnummer.', { kasse: -1600, ruf: 4, streik: -4 }],
+      ['Rausekeln: Büro neben den Kopierer, Leckerli streichen', 'She-Dog hört den Kopierer als Einzige im Haus. Sie hört auch, was die Haushaltsabteilung am Telefon sagt. Alles. Sie reagiert professionell: Erst markiert sie Ihr Büro, dann bellt sie es der Gleichstellungsbeauftragten vor. Die Stelle bleibt unbesetzt. Gespart haben Sie also. Stolz sein dürfen Sie nicht.', { verd: 7, streik: 9, ruf: -3 }],
+      ['„Stelle ruht“, Fährtenarbeit macht Finn', 'Finn erledigt die Fährtenarbeit mit einer App. Die App findet zuverlässig das nächste Café und keinen einzigen Täter. Sie hat 4,8 Sterne.', { ruf: -3, streik: 3 }]],
+  miss: ['Die Frist ist verstrichen. She-Dog ist trotzdem im Mutterschutz, die Natur kennt keine Fristen. Die Personalstelle hat „von Amts wegen“ nachbesetzt. Zum Tarif für Eilfälle.', { kasse: -2100 }] };
+
 c.rFax = { from: 'Poststelle', re: 'Notruf per Fax: Toner leer', ic: 'amt',
   t: 'soeben ging ein Notruf per Fax ein. Leider ist der Toner leer, lesbar ist nur „…DRINGEND… Sparkasse… über…“. Es könnte „überfallen“ heißen. Oder „überwiesen“. Neuer Toner wurde im März bestellt. Das Bestellformular liegt noch bei Ihnen.',
   sig: 'i. A. die Poststelle (2. Stock, hinter dem Kopierer)',
@@ -483,9 +515,9 @@ const scripted = {
   2: ['d2br', 'd2foto', 'd2din'],
   3: ['d3rente', 'd3socken', 'd3komet'],
   4: ['d4gema', 'd4iso'],
-  5: ['d5tarif', 'd5press'],
-  6: ['d6haushalt', 'd6abwerb'],
-  7: ['d7abgas', 'd7dsgvo'],
+  5: ['d5tarif', 'd5press', 'p5wolf'],
+  6: ['d6haushalt', 'd6abwerb', 'p6nickel'],
+  7: ['d7abgas', 'd7dsgvo', 'p7mutter'],
   8: ['d8streik', 'd8lucid'],
   9: ['d9revision'],
   10: ['d10final'],
@@ -611,7 +643,7 @@ const boss = [
     r: { braesig: 'Herr Bräsig nimmt die Banane und bedankt sich. Per Formblatt.', gabi: 'Frau Wesselmann fragt, ob der Korb das Gehalt ersetzen soll. Sie nimmt trotzdem zwei Äpfel. Für später.', finn: 'Finn postet den Korb. „Benefits“, mit Lachsmiley. Nett gemeint ist das nicht, aber er ist besser gelaunt.' } },
 ];
 const lvl2 = {
-  urkunde: '<b>Sie werden befördert: Referatsleitung.</b><br>Fünf weitere Arbeitstage, drei Untergebene, ein Fenster.<br><br>Neu im Dienst:<br>· Programm <b>Team</b>: führen (der Fachbegriff lautet anders)<br>· Knopf <b>Delegieren</b> an jedem Vorgang (Taste D)<br>· Knopf <b>Absetzen</b> in der Heldenakte<br><br>Außerdem möchte Dr. Unheil Sie sprechen. Er klingt vertraut.',
+  urkunde: '<b>Sie werden befördert: Referatsleitung.</b><br>Fünf weitere Arbeitstage, drei Untergebene, ein Fenster. Dazu Tapete in Bordeaux und Jazz auf dem Flur, beides aus Ihrem Budget.<br><br>Neu im Dienst:<br>· Programm <b>Team</b>: führen (der Fachbegriff lautet anders)<br>· Knopf <b>Delegieren</b> an jedem Vorgang (Taste D)<br>· Knopf <b>Absetzen</b> in der Heldenakte<br><br>Außerdem möchte Dr. Unheil Sie sprechen. Er klingt vertraut.',
   over: '{n} hat eine Überlastungsanzeige gestellt. Dreifach, mit Durchschlag an den Personalrat. Ihr Name steht elfmal darin.',
   fire: 'Sie überreichen das Formblatt „Einvernehmliche Trennung (einseitig)“. {n}: unterschreibt nach dem Hinweis, dass die Alternative ein Mitarbeitergespräch wäre. Der Spind wird bis Feierabend geräumt.',
   del: ['Wird erledigt. Irgendwie.', 'Das war früher Ihr Job, oder?', 'Ich mach das. Aber ich merke mir das.'],

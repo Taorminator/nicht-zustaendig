@@ -55,12 +55,26 @@ const MCH = [[48, 59, 64, 67], [45, 60, 64, 67], [50, 60, 65, 69], [43, 59, 62, 
 const MEL = [[76, 0, 79, 76, 0, 74, 72, 0], [72, 0, 76, 72, 0, 69, 0, 0], [77, 0, 81, 77, 0, 76, 74, 0], [74, 0, 71, 0, 74, 0, 79, 0],
   [84, 0, 83, 79, 0, 76, 0, 79], [81, 0, 79, 76, 0, 72, 0, 0], [77, 0, 76, 74, 0, 77, 81, 0], [79, 0, 0, 74, 71, 0, 67, 0]];
 const MUS = { t: 0, i: 0, loop: 0 };
+// Stufe 2: Chefetagen-Jazz. Dm7 – G7 – Cmaj7 – A7, geswingt, mit laufendem Bass
+const JB = [[38, 41, 45, 44], [43, 47, 50, 49], [48, 52, 55, 46], [45, 49, 52, 51]];
+const JC = [[65, 69, 72, 76], [65, 69, 71, 76], [64, 67, 71, 74], [61, 64, 67, 71]];
+const JM = [[74, 0, 77, 81, 0, 79, 77, 0], [79, 0, 77, 74, 71, 0, 69, 0], [72, 0, 0, 76, 79, 0, 83, 0], [81, 0, 79, 0, 76, 73, 0, 0],
+  [0, 74, 77, 81, 84, 0, 81, 0], [83, 0, 80, 79, 0, 77, 74, 0], [76, 0, 0, 0, 79, 76, 72, 0], [73, 0, 76, 79, 0, 82, 81, 0]];
 function mnote(m, t, d, type, v) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = hz(m); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03); }
 function music() {
   if (!AC || opt.mute || !opt.mus || AC.state !== 'running' || document.hidden) return;
   const urgent = S && !R.splash && S.phase === 'day' && !paused() && S.open.some(o => o.left / o.total < .28);
-  const e = 60 / (urgent ? 144 : 106) / 2;
+  const jazz = M2() && !R.splash;
+  const e = 60 / (jazz ? (urgent ? 172 : 126) : urgent ? 144 : 106) / 2;
   if (MUS.t < AC.currentTime) MUS.t = AC.currentTime + .06;
+  while (jazz && MUS.t < AC.currentTime + .3) {
+    const bar = MUS.i >> 3, pos = MUS.i & 7, k = bar % 4, t = MUS.t;
+    if (!(pos % 2)) { mnote(JB[k][pos >> 1], t, e * 1.9, 'triangle', .1); mnote(103, t, .05, 'square', .004); }
+    if (pos === 3 || pos === 7) mnote(103, t, .03, 'square', .003);
+    if (pos === 3 || (pos === 6 && bar % 2)) JC[k].forEach(n => mnote(n, t, e * 1.1, 'triangle', .02));
+    const m = MUS.loop % 3 === 2 ? 0 : JM[bar][pos]; if (m) { mnote(m, t, e * 2.2, 'triangle', .05); mnote(m, t, e * 1.2, 'sine', .03); }
+    MUS.t += e * (pos % 2 ? .68 : 1.32); MUS.i = (MUS.i + 1) % 64; if (!MUS.i) MUS.loop++;
+  }
   while (MUS.t < AC.currentTime + .3) {
     const bar = MUS.i >> 3, pos = MUS.i & 7, c = MCH[bar % 4], t = MUS.t;
     if (pos === 0 || pos === 4) mnote(c[0] - 12, t, e * 1.7, 'triangle', .085);
@@ -73,8 +87,8 @@ function music() {
 }
 
 /* ---------- Bausteine ---------- */
-const win = (cls, title, body, style = '', attr = '') => `<div class="win ${cls}" style="${style}" ${attr}><div class="wi"><div class="tb"><span class="sys"></span>${title}<span class="mm a"></span><span class="mm b"></span></div>${body}</div></div>`;
-const dlg = (title, body, style = '', cls = '') => `<div class="win dlg ${cls}" style="${style}"><div class="wi"><div class="tb"><span class="sys"></span>${title}</div>${body}</div></div>`;
+const win = (cls, title, body, style = '', attr = '') => { const x = /^pm/.test(cls) ? ['exit', 'Dienst beenden'] : /^app/.test(cls) ? ['appclose', 'Schließen'] : null; return `<div class="win ${cls}" style="${style}" ${attr}><div class="wi"><div class="tb${x ? ' hx' : ''}">${title}${x ? `<span class="x" data-act="${x[0]}" title="${x[1]}"></span>` : ''}</div>${body}</div></div>`; };
+const dlg = (title, body, style = '', cls = '') => `<div class="win dlg ${cls}" style="${style}"><div class="wi"><div class="tb">${title}</div>${body}</div></div>`;
 const bar = (v, cls = '') => `<div class="bar ${cls}"><i style="width:${clamp(v)}%"></i></div>`;
 const chipHtml = ch => (ch && ch.length ? `<div class="fx">${ch.map(c => `<span class="${c[1] ? 'g' : 'r'}">${c[0]}</span>`).join('')}</div>` : '');
 
@@ -270,7 +284,7 @@ const nr = o => `${String(o.n).padStart(4, '0')}/${S.day}`;
 function clockStr() { const m = S.phase === 'day' ? Math.round((S.total ? S.doneToday / S.total : 0) * 480 / 5) * 5 : 480; return `${String(8 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 function rHud() {
   if (!S) { L.pm.innerHTML = ''; L.menu.innerHTML = ''; return; }
-  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Schnippy abschalten', 1]], hilfe: [['kl', 'Tipp von Schnippy'], ['about', 'Info…']].concat(S.flags.ff ? [0, ['ffshop', 'FristFuchs24 (Anzeige)']] : []) };
+  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], ['shred', 'Akte vernichten…'], 0, ['exit', 'Beenden…']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Schnippy abschalten', 1]], hilfe: [['kl', 'Tipp von Schnippy'], ['about', 'Info…']].concat(S.flags.ff ? [0, ['ffshop', 'FristFuchs24 (Anzeige)']] : []) };
   const drop = R.menu ? `<div class="drop">${menus[R.menu].map(m => (m ? `<div class="${m[2] ? 'dis' : ''}" data-act="${m[0]}">${m[1]}</div>` : '<hr>')).join('')}</div>` : '';
   const m = (k, t) => `<span class="${R.menu === k ? 'on' : ''}" data-act="menu" data-arg="${k}"><u>${t[0]}</u>${t.slice(1)}</span>`;
   const post = S.todo.length + S.open.length;
@@ -281,7 +295,7 @@ function rHud() {
     ${S.phase === 'abend' ? `<button class="btn def" data-act="next">${S.day >= nDays() ? 'Zur Abschlussprüfung ▶' : 'Nächster Arbeitstag ▶'}</button>` : `<div class="cell" style="margin-left:auto">Vorgänge <b>${post}</b></div>`}`;
   const icons = PORT ? [['akte', 'Akte'], ['presse', 'Presse'], ['merch', 'Merch'], ['klein', 'Anzeigen', S.fundus.length], ['post', 'Post', unread()]] : [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length], ['post', 'Post', unread()]];
   if (M2()) icons.push(['team', 'Team']);
-  L.pm.innerHTML = win('pm', PORT ? (M2() ? 'Referatsleitung Heldenangelegenh.' : 'Amt für Heldenangelegenheiten') : (M2() ? 'Programm-Manager – Referatsleitung Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten'), `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${nDays()} · ${clockStr()} Uhr</span></div><div class="hud">${hud}</div>`)
+  L.pm.innerHTML = win('pm', PORT ? (M2() ? 'Referatsleitung Innendienst' : 'Innendienst Spezialkräfte') : (M2() ? 'Programm-Manager – Referatsleitung Innendienst Spezialkräfte' : 'Programm-Manager – Innendienst Spezialkräfte'), `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="pz" data-act="pause" title="Ausstempeln (Taste P)">Pause</span><span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${nDays()} · ${clockStr()}${PORT ? '' : ' Uhr'}</span></div><div class="hud">${hud}</div>`)
     + win('grp' + (M2() ? ' g6' : ''), 'Programme', `<div class="gb">${icons.map(i => `<div class="ico" data-act="app" data-arg="${i[0]}"><img src="${ico(i[0])}"><span>${i[1]}</span>${i[2] ? `<b class="n">${i[2]}</b>` : ''}</div>`).join('')}</div>`);
   L.menu.innerHTML = drop;
   { const d = L.menu.firstChild, o = L.pm.querySelector('.menubar span.on'); if (d && o) { let x = 0, y = o.offsetHeight, el = o; while (el && el !== stage) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } d.style.left = Math.min(x, (PORT ? 320 : 640) - d.offsetWidth - 2) + 'px'; d.style.top = y + 'px'; } }
@@ -312,7 +326,7 @@ function note(icon, title, text, ch, then, btn) {
   R.modal = { html: dlg(title, `<div class="mb"><img src="${ico(icon)}"><div class="tx">${text}${chipHtml(ch)}</div></div><div class="mbb"><button class="btn def" data-act="close">${btn || cos(D.okBtn)}</button></div>`, 'width:390px'), then };
   rModal();
 }
-function rAll() { rHud(); rApp(); rCases(); rKl(); rModal(); }
+function rAll() { look(); rHud(); rApp(); rCases(); rKl(); rModal(); }
 
 /* ---------- Programme ---------- */
 function rApp() {
@@ -405,10 +419,10 @@ function ending(kind) {
   S.score = 0; const score = S.score = Math.round(S.kasse / 100 + S.ruf * 2 + own / 2 + (pos === 1 ? 40 : pos === 2 ? 20 : 0) - S.verd - S.streik / 2 - S.miss * 5);
   const lv2 = M2(); if (lv2) S.score = S.score + Math.round(S.team.reduce((a, t) => a + t.l, 0) / 6); const score2 = S.score;
   const ov = D.over[kind], rk = (lv2 ? D.lvl2.ranks : D.ranks).find(r => score2 >= r.min);
-  S.phase = 'end'; S.over = kind; store.del(KEY); R.modal = null; R.bub = null; R.app = null;
+  S.phase = 'end'; S.over = kind; store.set(KEY, S); R.modal = null; R.bub = null; R.app = null;
   const rows = [['Kasse', eur(S.kasse)], ['Ruf des Amts', S.ruf], ['Verdacht der Innenrevision', S.verd], ['Streiklaune', S.streik], ['Bester Held in den Charts', pos ? `Platz ${pos}` : '–'], ['Vorgänge erledigt / Fristen versäumt', `${S.done} / ${S.miss}`], ['Punkte laut Beurteilungsbogen', score2]];
   if (lv2) rows.splice(4, 0, ['Laune des Teams', Math.round(S.team.reduce((a, t) => a + t.l, 0) / S.team.length)], ['Nebentätigkeit', kind === 'ende2' ? 'Erzschurke (genehmigt)' : 'wird geprüft']);
-  L.full.innerHTML = dlg(ov ? (lv2 ? 'Führungsaufgabe vorzeitig beendet' : 'Probezeit vorzeitig beendet') : lv2 ? 'Beurteilung der Führungskraft (durch das Team)' : 'Abschlussprüfung durch den Rechnungshof', `<div class="cb2"><h1>DIENSTZEUGNIS</h1><h2>Amt für Heldenangelegenheiten · ${ov ? `${lv2 ? 'Referatsleitung · ' : ''}ausgeschieden an Tag ${S.day} von ${nDays()}` : `${lv2 ? 'Referatsleitung · ' : ''}${nDays()} von ${nDays()} Arbeitstagen überstanden`}</h2>
+  L.full.innerHTML = dlg(ov ? (lv2 ? 'Führungsaufgabe vorzeitig beendet' : 'Probezeit vorzeitig beendet') : lv2 ? 'Beurteilung der Führungskraft (durch das Team)' : 'Abschlussprüfung durch den Rechnungshof', `<div class="cb2"><h1>DIENSTZEUGNIS</h1><h2>Innendienst Spezialkräfte · ${ov ? `${lv2 ? 'Referatsleitung · ' : ''}ausgeschieden an Tag ${S.day} von ${nDays()}` : `${lv2 ? 'Referatsleitung · ' : ''}${nDays()} von ${nDays()} Arbeitstagen überstanden`}</h2>
     <div class="rank">${ov ? ov.t : rk.t}</div><p>${ov ? ov.s : rk.s}</p>
     <table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
     <img class="seal" src="${pic('seal', A.seal)}"></div><div class="mbb" style="padding-top:8px">${kind === 'ende' ? '<button class="btn def" data-act="promo">Beförderung annehmen ▶</button><button class="btn" data-act="new">Neue Probezeit</button>' : '<button class="btn def" data-act="new">Neue Probezeit beantragen</button>'}<button class="btn" data-act="quit">Zum Titelbild</button></div>`, '', 'cert');
@@ -420,7 +434,7 @@ function title() {
   L.full.innerHTML = `<div class="splash">
     <div class="stamp">NICHT<br>ZUSTÄNDIG!</div>
     <div class="sub">Die Superhelden-Verwaltungs-Simulation</div>
-    ${win('smenu', 'Dienstantritt', `<p>Die Welt geht unter. Bitte ziehen Sie eine Nummer.</p><div class="mbb col"><button class="btn def" data-act="new">Dienst antreten</button>${has ? `<button class="btn" data-act="cont">Dienst fortsetzen (Tag ${sv.day} von ${sv.lvl === 2 ? 15 : 10})</button>` : ''}</div>`)}
+    ${win('smenu', 'Dienstantritt', `<p>Die Welt geht unter. Bitte ziehen Sie eine Nummer.</p><div class="mbb col"><button class="btn def" data-act="new">Dienst antreten</button>${has ? `<button class="btn" data-act="cont">${sv.phase === 'end' ? 'Dienstzeugnis ansehen' : `Dienst fortsetzen (Tag ${sv.day} von ${sv.lvl === 2 ? 15 : 10})`}</button><button class="btn" data-act="tshred">Akte vernichten…</button>` : ''}</div><div class="shq"><p>Die Akte wird vernichtet, nach DIN 66399. Eine Wiederherstellung ist nicht vorgesehen. Auch nicht für Sie.</p><div class="mbb col"><button class="btn" data-act="shred2">Schreddern</button><button class="btn def" data-act="tshredno">Doch nicht</button></div></div>`)}
     <div class="bub">${cos(K.splash)}</div><img class="kl" src="${klImg(1)}" data-act="splashkl">
   </div>`;
   L.full.classList.add('on'); rAll();
@@ -432,15 +446,34 @@ function begin(state) { S = state; R.splash = false; R.wArm = R.wVerd = R.wStrei
 const acts = {
   new() { if (S && S.phase !== 'end' && !R.splash) { R.menu = null; R.modal = { html: dlg('Neue Probezeit', `<div class="mb"><img src="${ico('warn')}"><div class="tx">Der laufende Spielstand wird überschrieben. Ein Widerspruch ist nicht vorgesehen.</div></div><div class="mbb"><button class="btn" data-act="new2">Neu anfangen</button><button class="btn def" data-act="close">Abbrechen</button></div>`, 'width:340px'), then: () => rAll() }; return rAll(); } acts.new2(); },
   new2() { const q = new URLSearchParams(location.search).get('seed'); begin(fresh(q ? +q : (Date.now() % 1e9) | 0)); startDay(); },
-  cont() { const sv = store.get(KEY); if (!sv) return; begin(sv); S.open.forEach(o => { o.left = o.total; o.warned = 0; }); R.spawn = 1.5; if (S.phase === 'report') S.phase = 'abend'; rAll(); say(`Willkommen zurück. Es ist ${D.days[S.day - 1]}, Tag ${S.day}. Nichts hat sich von selbst erledigt.`, 0, 6); },
+  cont() { const sv = store.get(KEY); if (!sv) return; begin(sv); if (S.phase === 'end') return ending(S.over); S.open.forEach(o => { o.left = o.total; o.warned = 0; }); R.spawn = 1.5; if (S.phase === 'report') S.phase = 'abend'; rAll(); say(`Willkommen zurück. Es ist ${D.days[S.day - 1]}, Tag ${S.day}. Nichts hat sich von selbst erledigt.`, 0, 6); },
   quit() { save(); title(); },
+  exit() {
+    if (!S || R.splash || R.modal) return; R.menu = null;
+    R.modal = { html: dlg('Dienst beenden', `<div class="mb"><img src="${ico('warn')}"><div class="tx">Sie verlassen den Dienst. Ihre Akte bleibt in diesem Browser gespeichert, bis Sie sie vernichten.<br><br><b>Bitte denken Sie ans Ausstempeln.</b> Nicht ausgestempelte Zeit gilt als Freizeit. Ausgestempelte auch.</div></div><div class="mbb"><button class="btn" data-act="quit">Ausstempeln und gehen</button><button class="btn def" data-act="close">Weiterarbeiten</button></div>`, 'width:360px'), then: () => rAll() };
+    snd('click'); rAll();
+  },
+  pause() {
+    if (!S || R.splash || R.modal || S.phase === 'end') return; R.menu = null;
+    const now = clockStr(), n = S.pausen = (S.pausen || 0) + 1;
+    R.modal = { html: `<div class="pcover"><b>AUSGESTEMPELT</b><span>Der Dienstbetrieb ruht. Die Weltlage nicht.</span></div>` + dlg('Stempeluhr – Dienstunterbrechung', `<div class="mb"><img src="${ico('norm')}"><div class="tx">Sie haben um <b>${now} Uhr</b> ausgestempelt. Alle Fristen ruhen (§ 12 Abs. 3 Pausenordnung).<table class="stk"><tr><td>Kommen</td><td>08:00</td></tr><tr><td>Gehen</td><td>${now}</td></tr><tr><td>Pause Nr.</td><td>${n} (wird notiert)</td></tr><tr><td>Grund</td><td>${cos(['Kaffee', 'Kaffee (dienstlich)', 'Bildschirmpause nach DIN', 'Toner riechen', 'kurz die Wand ansehen', 'Privatgespräch, dienstlich veranlasst'])}</td></tr></table>Die Pause ist keine Arbeitszeit. Der Weg zur Kaffeemaschine auch nicht.</div></div><div class="mbb"><button class="btn def" data-act="close">Einstempeln und weiterarbeiten</button></div>`, 'width:370px'), then: () => rAll() };
+    snd('stamp'); rAll();
+  },
+  shred() {
+    if (!S || R.modal) return; R.menu = null;
+    R.modal = { html: dlg('Akte vernichten', `<div class="mb"><img src="${ico('warn')}"><div class="tx">Die Akte wird vernichtet: Spielstand, Dienstzeugnis, alles. Nach DIN 66399, Sicherheitsstufe 7 (Partikel höchstens 5 mm²).<br><br>Eine Wiederherstellung ist nicht vorgesehen. Auch nicht für Sie.</div></div><div class="mbb"><button class="btn" data-act="shred2">Schreddern</button><button class="btn def" data-act="close">Abbrechen</button></div>`, 'width:360px'), then: () => rAll() };
+    snd('click'); rAll();
+  },
+  shred2() { store.del(KEY); snd('chord'); title(); },
+  tshred() { const m = document.querySelector('.smenu'); if (m) m.classList.add('q'); snd('click'); },
+  tshredno() { const m = document.querySelector('.smenu'); if (m) m.classList.remove('q'); },
   menu(k) { R.menu = R.menu === k ? null : k; snd('click'); rHud(); repaint(); },
   save() { R.menu = null; const ok = save(); rHud(); say(ok ? K.save : 'Speichern fehlgeschlagen: Dieser Browser gibt mir keinen Aktenschrank. Typisch.', ok ? 0 : 2, 6); },
   mus() { opt.mus = !opt.mus; store.set(OKEY, opt); R.menu = null; rHud(); audio(); say(opt.mus ? 'Die Warteschleifenmusik läuft wieder. Sie werden gleich verbunden. Nicht.' : 'Musik aus. Die Stille ist jetzt Ihre Verantwortung.', 0, 6); },
   mute() { opt.mute = !opt.mute; store.set(OKEY, opt); R.menu = null; rHud(); snd('ding'); },
   hot() { opt.hot = !opt.hot; store.set(OKEY, opt); stage.classList.toggle('hot', opt.hot); R.menu = null; rHud(); say(opt.hot ? 'Farbschema „Hotdog-Stand“. Der Betriebsarzt ist informiert.' : 'Zurück zu Behördengrau. Ihre Augen danken es Ihnen formlos.', opt.hot ? 2 : 0, 6); },
   nokl() { R.menu = null; rHud(); say('Diese Option ist aus Gründen der Barrierefreiheit gesperrt. Ich bleibe.', 1, 6); },
-  about() { R.menu = null; rHud(); note('info', 'Info über Programm-Manager', '<b>HELDOS 3.11 für Arbeitsgruppen</b><br>Dieses Produkt ist lizenziert für: Amt für Heldenangelegenheiten<br><br>Erweiterter Modus für 386-PCs<br>Arbeitsspeicher: 412 KB frei<br>Systemressourcen: 3 % frei (wie Ihr Budget)', null, () => rAll(), 'OK'); },
+  about() { R.menu = null; rHud(); note('info', 'Info über Programm-Manager', '<b>HELDOS 3.11 für Arbeitsgruppen</b><br>Dieses Produkt ist lizenziert für: Innendienst Spezialkräfte<br><br>Erweiterter Modus für 386-PCs<br>Arbeitsspeicher: 412 KB frei<br>Systemressourcen: 3 % frei (wie Ihr Budget)', null, () => rAll(), 'OK'); },
   kl() { R.menu = null; rHud(); say(cos(K.tips), 0, 8); },
   splashkl() { const b = L.full.querySelector('.bub'); if (b) b.textContent = cos(K.splash); snd('click'); },
   promo() {
@@ -550,13 +583,16 @@ addEventListener('keydown', e => {
   if (R.modal || R.splash || (S && S.phase === 'end')) { if (e.key === 'Enter') { const b = (R.modal ? L.modal : L.full).querySelector('.btn.def'); if (b) b.click(); } return; }
   if (R.tut >= 0) { if (e.key === 'Enter') acts.tut(); return; }
   if (S && S.phase === 'day' && S.open.length && /^[wW]$/.test(e.key) && S.flags.ff) return acts.zb(S.open[S.open.length - 1].n);
+  if (S && !R.splash && !R.modal && /^[pP]$/.test(e.key)) return acts.pause();
   if (S && S.phase === 'day' && S.open.length && /^[dD]$/.test(e.key) && M2()) return acts.deleg(S.open[S.open.length - 1].n);
   if (S && S.phase === 'day' && S.open.length && /^[123]$/.test(e.key)) choose(S.open[S.open.length - 1].n, +e.key - 1);
 });
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); addEventListener('load', fit);
 
 opt = Object.assign(opt, store.get(OKEY) || {}); stage.classList.toggle('hot', opt.hot);
-stage.style.backgroundImage = `url(${A.tile().toDataURL()})`;
+const TILE = [`url(${A.tile().toDataURL()})`, `url(${A.tile(1).toDataURL()})`]; let tileNow = -1;
+function look() { const e = M2() && !R.splash ? 1 : 0; if (e === tileNow) return; tileNow = e; stage.style.backgroundImage = TILE[e]; stage.classList.toggle('edel', !!e); }
+look();
 { const l = document.createElement('link'); l.rel = 'icon'; l.href = ico('akte'); document.head.appendChild(l); }
 fit(); title(); READY = true; setInterval(tick, 100); setInterval(music, 90);
 addEventListener('pointerdown', e => {
