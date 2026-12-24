@@ -2,3 +2,10 @@
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow, noarchive"
 </IfModule>
+
+# Seite, Skripte und Stylesheet bei jedem Aufruf auf Aktualität prüfen, damit nach einem Update keine alte Version aus dem Zwischenspeicher läuft
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
