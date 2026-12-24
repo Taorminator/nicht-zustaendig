@@ -1,0 +1,43 @@
+# Lädt das Spiel bei jeder Änderung auf main per FTP auf den Webspace.
+# Voraussetzung in den Repository-Einstellungen (Settings → Secrets and variables → Actions):
+#   Secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+#   Variable:  FTP_DIR  (Zielordner auf dem Server, mit Schrägstrich am Ende)
+# Solange FTP_DIR fehlt, wird der Lauf übersprungen.
+name: Deploy auf den Webspace
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.FTP_DIR != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zielordner prüfen
+        env:
+          FTP_DIR: ${{ vars.FTP_DIR }}
+        run: |
+          case "$FTP_DIR" in
+            */) echo "Zielordner: $FTP_DIR" ;;
+            *) echo "FTP_DIR muss mit / enden." >&2; exit 1 ;;
+          esac
+      - name: Per FTP hochladen
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ vars.FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
