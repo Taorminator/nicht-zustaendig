@@ -498,10 +498,10 @@ const finale = {
   bad: '{top} geht allein ins Rathaus. Die Ausrüstung versagt schon im Treppenhaus. Dr. Unheil sortiert in Ruhe zu Ende und nimmt die Stempel mit. Das Standesamt traut seitdem nur noch nach Postleitzahl.',
 };
 
-/* ---------- Käpt’n Klammer ---------- */
+/* ---------- Schnippy ---------- */
 const klammer = {
   splash: ['Anscheinend möchten Sie spielen. Haben Sie das beantragt?', 'Sie zögern. Das ist die richtige Einstellung für den öffentlichen Dienst.', 'Klicken Sie ruhig. Ich protokolliere nur.'],
-  tut: ['Guten Tag! Ich bin Käpt’n Klammer, Ihr gesetzlich vorgeschriebener Assistenzheld. Anscheinend möchten Sie arbeiten. Mutig.',
+  tut: ['Guten Tag! Ich bin Schnippy, Ihr gesetzlich vorgeschriebener Assistenzheld. Anscheinend möchten Sie arbeiten. Mutig.',
         'Gleich trudeln Vorgänge ein. Jeder hat eine Frist. Klicken Sie eine Antwort an, bevor der Balken voll ist. Sonst entscheidet das Schicksal. Das Schicksal entscheidet schlecht.',
         'Oben stehen Kasse, Ruf, Verdacht und Streiklaune. Ist die Kasse leer, der Ruf weg oder ein roter Balken voll, endet Ihre Probezeit. Ich sag’s nur.',
         'Links liegen Ihre Programme: Heldenakte, Pressestelle, Merch und Kleinkram-Anzeigen. Damit verdienen Sie Geld. Oder Sie geben es schneller aus. Viel Erfolg. Ich schaue zu.'],
@@ -527,7 +527,9 @@ const klammer = {
   app: { akte: 'Die Heldenakte. Der grüne Balken ist die Beliebtheit, der blaue die Ausrüstung. Ist der blaue leer, wird es teuer.',
          presse: 'Die Pressestelle. Hier kaufen Sie Beliebtheit. Offiziell heißt das „Kommunikation“.',
          merch: 'Merch. Je beliebter der Held, desto mehr Socken. Verhandeln Sie mit Frau Li. Sie ist besser vorbereitet als Sie.',
-         klein: 'Kleinkram-Anzeigen. Hier wird der Fundus zu Geld. Rechnen Sie mit der Frage nach dem letzten Preis.' },
+         klein: 'Kleinkram-Anzeigen. Oben wird der Fundus zu Geld, unten kaufen Sie gebraucht. Beides endet mit der Frage nach dem letzten Preis.',
+         post: 'Die Post. Hier landet alles, was kein Vorgang ist und trotzdem Zeit kostet. Manches davon verkauft Ihnen etwas.' },
+  post: ['Sie haben Post. Freuen Sie sich nicht zu früh.', 'Neue Nachricht im Programm „Post“. Der Betreff ist in Großbuchstaben. Das ist nie gut.', 'Es ist Post da. Ich habe sie nicht gelesen. Ich habe sie überflogen. Gründlich.'],
   save: 'Spielstand gesichert. Ein Ausdruck für die Akte ist dennoch anzufertigen.',
 };
 
@@ -554,10 +556,10 @@ const ff = {
   from: 'FristFuchs24 &lt;noreply@fristfuchs24.biz&gt;',
   small: 'Sie erhalten diese Nachricht, weil Sie eine Behörde sind oder kennen.',
   mail: [
-    { re: 'Sachbearbeiter HASSEN diesen Trick (Nr. 4 ist sogar erlaubt)',
+    { ff: 1, ic: 'fuchs', from: 'FristFuchs24 &lt;noreply@fristfuchs24.biz&gt;', re: 'Sachbearbeiter HASSEN diesen Trick (Nr. 4 ist sogar erlaubt)',
       t: 'Hallo {{Vorname}},<br>Sie haben diesen Newsletter abonniert, indem Sie existieren. Danke dafür.<br><br>Fristen sind nur ein Mindset. Mit einem <b>Zwischenbescheid</b> teilen Sie dem Absender mit, dass sein Anliegen eingegangen ist. Mehr teilen Sie nicht mit. Die Frist beginnt von vorn. Behörden machen das seit 1871 kostenlos. Bei uns kostet es nur Geld.<br><br>Bezahlt wird bequem per Umwidmung. Sie müssen nichts verstehen.<br><br>Ihr Coach Kevin<br><small>Zertifizierter Fristen-Coach (Zertifikat selbst ausgestellt, nach DIN A4)</small>',
       yes: 'Zum Angebot', no: 'Später (wir fragen wieder)' },
-    { re: 'Wir vermissen Sie (seit 4 Tagen, 2 Stunden, 11 Minuten)',
+    { ff: 1, ic: 'fuchs', from: 'FristFuchs24 &lt;noreply@fristfuchs24.biz&gt;', re: 'Wir vermissen Sie (seit 4 Tagen, 2 Stunden, 11 Minuten)',
       t: 'Hallo {{Vorname}},<br>unser System meldet: Bei Ihnen laufen Fristen. Einfach so. Ohne uns.<br><br>Das tut uns weh, und wir sind ein Unternehmen. Deshalb haben wir Ihren Warenkorb schon gefüllt und Ihre Zustimmung vorsorglich vermutet.<br><br>Übrigens: Ihre Abmeldung vom Newsletter haben wir erhalten. Sie befindet sich in Bearbeitung. Wir schicken Ihnen dazu einen Zwischenbescheid.<br><br>Ihr Coach Kevin<br><small>Jetzt auch als Podcast: „Wegatmen – der Fristen-Talk“</small>',
       yes: 'Warenkorb ansehen', no: 'Später (wir fragen wieder)' },
   ],
@@ -579,5 +581,46 @@ const ff = {
   kabo: 'Das Häkchen lässt sich nicht entfernen. Laut AGB ist es „dekorativ“. Ich habe die AGB gelesen. Alle 412 Seiten.',
 };
 
-return { ff, heroes, rivals, cands, fundus0, shops, pr, li, buyers, scam, cases: c, scripted, perDay, random, finale, klammer, over, ranks, days, okBtn };
+/* ---------- Post ---------- */
+const mails = {
+  ff0: ff.mail[0], ff1: ff.mail[1],
+  it: { from: 'IT-Referat, Benutzerservice', re: 'Ihr Passwort läuft in 0 Tagen ab',
+    t: 'Sehr geehrte Nutzerin, sehr geehrter Nutzer,<br>Ihr Passwort ist abgelaufen. Das neue Passwort muss 14 Zeichen haben, davon ein Sonderzeichen, ein Umlaut und ein Gefühl. Es darf keinem der letzten 24 Passwörter ähneln, auch nicht im Klang.<br><br>Bitte ändern Sie es über das Selbstbedienungsportal. Das Portal erreichen Sie nach Anmeldung mit Ihrem Passwort.<br><br>Diese Nachricht wurde automatisch erstellt und ist ohne Zuständigkeit gültig.', btn: 'Zettel unter die Tastatur' },
+  kantine: { from: 'Kantine „Zum Dienstweg“', re: 'Speiseplan KW 14 (geändert, 3. Fassung)',
+    t: 'Liebe Kolleginnen und Kollegen,<br><br><b>Mo</b> Mettbrötchen (aus aktuellem Anlass nur mit Dienstausweis)<br><b>Di</b> Eintopf „Querschnitt“<br><b>Mi</b> Schnitzel Wiener Art nach DIN 10508, Beilage nach Aktenlage<br><b>Do</b> wie Mittwoch, nur kälter<br><b>Fr</b> Fisch. Welcher, wird geprüft.<br><br>Die vegetarische Alternative ist täglich die Beilage. Der Salat entfällt bis zur Klärung.', btn: 'Mahlzeit' },
+  locher: { from: 'Gabi Wesselmann, Zimmer 214', re: 'WER HAT MEINEN LOCHER (an: Alle, Alle-2, Alle-alt)',
+    t: 'Hallo zusammen,<br>mein Locher ist weg. Grau, schwer, mit „GABI“ in Tipp-Ex. Er stand seit 1994 links neben dem Telefon.<br><br>Ich unterstelle niemandem etwas. Ich stelle nur fest, dass er weg ist, seit ein gewisser Held seinen Spind geräumt hat.<br><br>Bitte nicht „an alle“ antworten.<br><br><small>37 Personen haben an alle geantwortet.</small>', btn: 'An alle antworten' },
+  abwesend: { from: 'Amtsleitung (Abwesenheitsnotiz)', re: 'Automatische Antwort: Ich bin nicht im Haus',
+    t: 'Sehr geehrte Damen und Herren,<br>ich befinde mich bis auf Weiteres in einer Klausurtagung zum Thema „Erreichbarkeit“. Ihre Nachricht wird weder gelesen noch weitergeleitet.<br><br>In dringenden Fällen wenden Sie sich an meine Vertretung. Meine Vertretung ist auf derselben Klausurtagung.<br><br>Sie haben mir gar nicht geschrieben? Dann betrachten Sie dies als vorsorgliche Abwesenheit.', btn: 'Zur Kenntnis' },
+  umfrage: { from: 'Stabsstelle Betriebsklima', re: 'Anonyme Mitarbeiterbefragung (Ihre Personalnummer: 0001)',
+    t: 'Liebe Sachbearbeitung,<br>wie zufrieden sind Sie? Bitte antworten Sie ehrlich. Die Befragung ist anonym. Wir haben sie nur an Sie geschickt.<br><br>Frage 1 von 94: Würden Sie Ihren Arbeitsplatz einem Feind empfehlen?<br><br>Die Ergebnisse werden in einem Workshop aufbereitet, in einem Bericht zusammengefasst und anschließend im Intranet nicht gefunden.', btn: 'Sehr zufrieden (Pflichtfeld)' },
+};
+const mailDays = { 1: ['it'], 2: ['ff0'], 3: ['kantine'], 5: ['locher'], 6: ['ff1'], 7: ['abwesend'], 9: ['umfrage'] };
+
+/* ---------- Kleinkram-Anzeigen: Ankauf gebrauchter Ausrüstung ---------- */
+const kauf = [
+  { id: 'helme', hero: 'pow', n: '5 Helme aus Fahrschul-Auflösung, verbeult', who: 'Fahrschule Vollgas i. L.', zu: 'nur im Stand gefallen', cost: 180, q: [48, 64], oops: .18,
+    r: 'Fünf Helme, vier davon mit Beule, einer mit dem Aufkleber „Anfänger“. Den trägt jetzt Beige. Beige hat nicht gefragt, warum.',
+    bad: 'Es sind Fahrradhelme. Für Kinder. Mit Dinosauriern. Rot hat seinen trotzdem aufgesetzt, „aus Prinzip“. Er passt nicht. Auch aus Prinzip.' },
+  { id: 'siebe', hero: 'pow', n: 'Posten Schutzbrillen und Knieschoner, Schulsport 1988', who: 'Gesamtschule Nord, Hausmeister', zu: 'riecht nach Turnhalle', cost: 140, q: [42, 58], oops: .15,
+    r: 'Die Knieschoner sind braun und riechen nach Medizinball. Blau sagt, das sei „retro“. Gelb sagt nichts mehr und atmet durch den Mund.',
+    bad: 'Im Karton lagen nur Leibchen. In Gelb. Jetzt sind alle fünf Gelb. Die Abstimmungsrunde dazu dauert an.' },
+  { id: 'vorhang', hero: 'duper', n: 'Cape, ehem. Bühnenvorhang, „schwer entflammbar“', who: 'Stadttheater, Requisite', zu: 'hat nur „Faust“ gesehen, 40 Jahre', cost: 160, q: [45, 62], oops: .18,
+    r: 'Roter Samt mit Goldkordel. Duperman sieht aus wie eine Premiere. Beim Abheben fällt jedes Mal ein Programmheft heraus.',
+    bad: 'Der Vorhang ist neun Meter breit und hängt noch an der Schiene. Duperman fliegt jetzt mit Schiene. Der Luftaufsicht liegt ein Foto vor.' },
+  { id: 'karneval', hero: 'duper', n: 'Stiefel und Strumpfhose, Karnevalsverein', who: 'KG Rot-Weiß „Die Jecken Paragrafen“', zu: 'einmal Rosenmontag, sonst Schrank', cost: 120, q: [40, 56], oops: .15,
+    r: 'Passt. An den Stiefeln hängen Glöckchen. Sie ließen sich nicht entfernen. Die Schurken hören ihn jetzt kommen, die Bürger auch. Die Bürger freuen sich.',
+    bad: 'Es war das Funkenmariechen-Kostüm. Mit Rock. Duperman trägt es mit Würde und hat einen Antrag auf Schmerzensgeld gestellt.' },
+  { id: 'imbiss', hero: 'mett', n: 'Kühltasche, Zwiebelwerfer, Dienstschürze', who: 'Imbiss „Zur letzten Wurst“ (Geschäftsaufgabe)', zu: 'läuft, tropft', cost: 150, q: [46, 62], oops: .18,
+    r: 'Die Schürze trägt den Aufdruck „Hier kocht der Chef“. MettMan hat „kocht“ durchgestrichen und „rettet“ darübergeschrieben. Mit Senf.',
+    bad: 'Die Kühltasche war nicht leer. Sie war seit der Geschäftsaufgabe nicht leer. Das Gesundheitsamt hat MettMan vorsorglich versiegelt.' },
+  { id: 'laub', hero: 'giga', n: 'Armkanone, vormals Laubbläser, 2-Takt', who: 'Grünflächenamt, Bauhof', zu: 'laut, aber ehrlich', cost: 200, q: [48, 66], oops: .15,
+    r: 'Gigaman bläst Schurken jetzt vom Gehweg. Zulässig werktags von 9 bis 13 und 15 bis 17 Uhr. Er hält sich daran. Die Schurken inzwischen auch.',
+    bad: 'Es ist ein Laubsauger. Gigaman hat im ersten Einsatz einen Dackel, zwei Hüte und ein Toupet eingezogen. Der Dackel ist wohlauf und will nicht mehr raus.' },
+  { id: 'reifen', hero: 'schwanz', n: 'Satz Winterreifen, dazu Anhängerkupplung', who: 'Autohaus Schraubinger, Hinterhof', zu: 'Profil vorhanden (symbolisch)', cost: 170, q: [42, 60], oops: .18,
+    r: 'Die Reifen passen. Die Kupplung auch. Optimus Pritsche hat jetzt einen Anhänger und fühlt sich laut eigener Aussage „endlich vollständig“.',
+    bad: 'Die Reifen sind von einem Traktor. Kombi-Klaus verwandelt sich seitdem nur noch in etwas, das pflügt. Der Stadtpark sieht entsprechend aus.' },
+];
+
+return { ff, mails, mailDays, kauf, heroes, rivals, cands, fundus0, shops, pr, li, buyers, scam, cases: c, scripted, perDay, random, finale, klammer, over, ranks, days, okBtn };
 })();

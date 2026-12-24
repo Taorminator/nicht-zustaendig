@@ -5,6 +5,7 @@ const D = window.DATA, A = window.Art, K = D.klammer;
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
 const L = { pm: $('#l-pm'), app: $('#l-app'), cases: $('#l-cases'), kl: $('#l-kl'), modal: $('#l-modal'), full: $('#l-full') };
+{ const d = document.createElement('div'); d.id = 'l-menu'; stage.appendChild(d); L.menu = d; }
 const KEY = 'nz-save-1', OKEY = 'nz-opt', DAYS = 10;
 let S = null;
 const R = { modal: null, app: null, menu: null, bub: null, bubT: 0, tut: -1, spawn: 0, fresh: 0, prHero: null, mood: 0, splash: true, h: null, b: null };
@@ -141,6 +142,13 @@ function okCase(id) {
   if (c.cast && !S.cands.length) return false;
   return true;
 }
+const unread = () => (S.mails || []).filter(m => !m.read).length;
+function mail(k) { S.mails = S.mails || []; if (S.mails.some(m => m.k === k)) return false; S.mails.unshift({ k, day: S.day, read: 0 }); return true; }
+function offers() {
+  let pool = D.kauf.filter(k => active(k.hero)); const out = [];
+  while (out.length < 2 && pool.length) { const k = pool[Math.floor(rnd() * pool.length)]; out.push({ id: k.id }); pool = pool.filter(x => x.hero !== k.hero); }
+  S.offers = out;
+}
 function buildDay() {
   const d = S.day, ids = [];
   S.later = S.later.filter(l => { if (l.day <= d) { ids.push(l.id); return false; } return true; });
@@ -154,9 +162,11 @@ function buildDay() {
   S.todo = list; S.total = list.length; S.doneToday = 0; S.open = [];
 }
 function startDay() {
-  S.phase = 'day'; buildDay(); R.app = null; R.spawn = 1.5; save(); rAll();
-  if (S.day >= 2 && !S.flags.ff) { S.flags.ff = 1; ffMail(0); } else if (S.day >= 6 && S.flags.ff && !S.flags.ff2) { S.flags.ff2 = 1; ffMail(1); }
-  if (S.day === 1 && !S.flags.tut) { R.tut = 0; tutStep(); } else say(`${D.days[S.day - 1]}, Tag ${S.day} von ${DAYS}. ${cos(K.neu)}`, 0, 5);
+  S.phase = 'day'; buildDay(); offers(); R.app = null; R.spawn = 1.5;
+  let neu = 0; for (let d = 1; d <= S.day; d++) (D.mailDays[d] || []).forEach(k => { if (mail(k)) neu++; });
+  if (S.day >= 2) S.flags.ff = 1;
+  save(); rAll();
+  if (S.day === 1 && !S.flags.tut) { R.tut = 0; tutStep(); } else say(`${D.days[S.day - 1]}, Tag ${S.day} von ${DAYS}. ${neu ? cos(K.post) : cos(K.neu)}`, 0, neu ? 7 : 5);
 }
 function tutStep() {
   if (R.tut >= K.tut.length) { R.tut = -1; S.flags.tut = 1; R.bub = null; R.spawn = .6; rKl(); return; }
@@ -258,21 +268,21 @@ function nextDay() { if (S.phase !== 'abend') return; if (S.day >= DAYS) return 
 const nr = o => `${String(o.n).padStart(4, '0')}/${S.day}`;
 function clockStr() { const m = S.phase === 'day' ? Math.round((S.total ? S.doneToday / S.total : 0) * 480 / 5) * 5 : 480; return `${String(8 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 function rHud() {
-  if (!S) { L.pm.innerHTML = ''; return; }
-  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Käpt’n Klammer abschalten', 1]], hilfe: [['kl', 'Tipp von Käpt’n Klammer'], ['about', 'Info…']].concat(S.flags.ff ? [0, ['ffshop', 'FristFuchs24 (Anzeige)']] : []) };
-  const left = { datei: 0, opt: 44, hilfe: 108 };
-  const drop = R.menu ? `<div class="drop" style="left:${left[R.menu]}px">${menus[R.menu].map(m => (m ? `<div class="${m[2] ? 'dis' : ''}" data-act="${m[0]}">${m[1]}</div>` : '<hr>')).join('')}</div>` : '';
+  if (!S) { L.pm.innerHTML = ''; L.menu.innerHTML = ''; return; }
+  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Schnippy abschalten', 1]], hilfe: [['kl', 'Tipp von Schnippy'], ['about', 'Info…']].concat(S.flags.ff ? [0, ['ffshop', 'FristFuchs24 (Anzeige)']] : []) };
+  const drop = R.menu ? `<div class="drop">${menus[R.menu].map(m => (m ? `<div class="${m[2] ? 'dis' : ''}" data-act="${m[0]}">${m[1]}</div>` : '<hr>')).join('')}</div>` : '';
   const m = (k, t) => `<span class="${R.menu === k ? 'on' : ''}" data-act="menu" data-arg="${k}"><u>${t[0]}</u>${t.slice(1)}</span>`;
   const post = S.todo.length + S.open.length;
   const hud = `<div class="cell ${S.kasse < 0 ? 'alarm' : ''}">Kasse <b class="${S.kasse < 0 ? 'neg' : ''}">${eur(S.kasse)}</b></div>
     <div class="cell ${S.ruf <= 20 ? 'alarm' : ''}">Ruf ${bar(S.ruf)}<b>${S.ruf}</b></div>
     <div class="cell ${S.verd >= 75 ? 'alarm' : ''}">Verdacht ${bar(S.verd, 'r')}<b>${S.verd}</b></div>
     <div class="cell ${S.streik >= 75 ? 'alarm' : ''}">${PORT ? 'Streik' : 'Streiklaune'} ${bar(S.streik, 'r')}<b>${S.streik}</b></div>
-    ${S.phase === 'abend' ? `<button class="btn def" data-act="next">${S.day >= DAYS ? 'Zur Abschlussprüfung ▶' : 'Nächster Arbeitstag ▶'}</button>` : `<div class="cell" style="margin-left:auto">Posteingang <b>${post}</b></div>`}`;
-  const icons = PORT ? [['akte', 'Akte'], ['presse', 'Presse'], ['merch', 'Merch'], ['klein', 'Anzeigen', S.fundus.length]] : [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length]];
-  L.pm.innerHTML = win('pm', PORT ? 'Amt für Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten', `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${DAYS} · ${clockStr()} Uhr</span>${drop}</div><div class="hud">${hud}</div>`)
+    ${S.phase === 'abend' ? `<button class="btn def" data-act="next">${S.day >= DAYS ? 'Zur Abschlussprüfung ▶' : 'Nächster Arbeitstag ▶'}</button>` : `<div class="cell" style="margin-left:auto">Vorgänge <b>${post}</b></div>`}`;
+  const icons = PORT ? [['akte', 'Akte'], ['presse', 'Presse'], ['merch', 'Merch'], ['klein', 'Anzeigen', S.fundus.length], ['post', 'Post', unread()]] : [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length], ['post', 'Post', unread()]];
+  L.pm.innerHTML = win('pm', PORT ? 'Amt für Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten', `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${DAYS} · ${clockStr()} Uhr</span></div><div class="hud">${hud}</div>`)
     + win('grp', 'Programme', `<div class="gb">${icons.map(i => `<div class="ico" data-act="app" data-arg="${i[0]}"><img src="${ico(i[0])}"><span>${i[1]}</span>${i[2] ? `<b class="n">${i[2]}</b>` : ''}</div>`).join('')}</div>`);
-  { const d = L.pm.querySelector('.drop'), o = L.pm.querySelector('.menubar span.on'); if (d && o) d.style.left = o.offsetLeft + 'px'; }
+  L.menu.innerHTML = drop;
+  { const d = L.menu.firstChild, o = L.pm.querySelector('.menubar span.on'); if (d && o) { let x = 0, y = o.offsetHeight, el = o; while (el && el !== stage) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } d.style.left = Math.min(x, (PORT ? 320 : 640) - d.offsetWidth - 2) + 'px'; d.style.top = y + 'px'; } }
 }
 function caseHtml(o, top, idx) {
   const c = D.cases[o.id], img = c.ic ? ico(c.ic) : por(o.hid), opts = caseOpts(o);
@@ -293,7 +303,7 @@ function rModal() { L.modal.classList.toggle('on', !!R.modal); L.modal.innerHTML
 function rKl() {
   if (R.splash || !S || S.phase === 'end') { L.kl.innerHTML = ''; return; }
   const b = R.bub;
-  L.kl.innerHTML = (b ? `<div class="bub">${b.btns ? '' : '<span class="x" data-act="hush">×</span>'}${b.t}${b.btns ? `<div class="bb">${b.btns.map((x, i) => `<button class="btn sm ${i ? '' : 'def'}" data-act="${x[1]}">${x[0]}</button>`).join('')}</div>` : ''}</div>` : '') + `<img class="kl" src="${klImg(b ? R.mood : 0)}" data-act="kl" title="Käpt’n Klammer">`;
+  L.kl.innerHTML = (b ? `<div class="bub">${b.btns ? '' : '<span class="x" data-act="hush">×</span>'}${b.t}${b.btns ? `<div class="bb">${b.btns.map((x, i) => `<button class="btn sm ${i ? '' : 'def'}" data-act="${x[1]}">${x[0]}</button>`).join('')}</div>` : ''}</div>` : '') + `<img class="kl" src="${klImg(b ? R.mood : 0)}" data-act="kl" title="Schnippy">`;
 }
 function say(t, mood = 0, secs = 6, btns) { clearTimeout(R.bubT); R.bub = { t, btns }; R.mood = mood; rKl(); if (secs) R.bubT = setTimeout(() => { R.bub = null; rKl(); }, secs * 1000); }
 function note(icon, title, text, ch, then, btn) {
@@ -320,9 +330,14 @@ function rApp() {
     title = 'Merch – [SOCKEN.XLS]';
     body = `<div class="note">Fan-Socken, Verkaufspreis amtlich festgesetzt auf 4,99 €. Je beliebter der Held, desto mehr Paare.</div>` + S.heroes.map(h => { const d = H(h.id), m = S.merch[h.id];
       return `<div class="row"><img src="${por(h.id)}"><div class="nm"><b>${d.name}</b><small>${m ? `Einkauf ${m.p.toFixed(2).replace('.', ',')} € je Paar · Güte ${m.q} % · bringt etwa ${eur(merchInc(h, m))} am Tag` : 'Noch keine Kollektion. Die Konkurrenz hat schon Bettwäsche.'}</small></div>${m ? '<b>läuft</b>' : `<button class="btn sm" data-act="haggle" data-arg="${h.id}">Auflegen (500 €)…</button>`}</div>`; }).join('');
+  } else if (R.app === 'post') {
+    title = 'Post – [EINGANG.MBX]';
+    const ms = S.mails || [];
+    body = `<div class="note">Ungelesen: <b>${unread()}</b>. Löschen ist nicht vorgesehen. Die Aufbewahrungsfrist beträgt zehn Jahre.</div>` + (ms.length ? ms.map(m => { const d = D.mails[m.k]; return `<div class="item mail ${m.read ? '' : 'neu'}"><img src="${ico(m.read ? 'post2' : 'post')}"><span><b>${d.from.split(' &lt;')[0]}</b><br>${d.re}</span><small>${D.days[m.day - 1]}, Tag ${m.day}</small><button class="btn sm" data-act="mread" data-arg="${m.k}">Lesen</button></div>`; }).join('') : '<div class="note">Keine Nachrichten. Genießen Sie es. Es bleibt nicht so.</div>');
   } else {
     title = 'Kleinkram-Anzeigen – [FUNDUS.LST]';
-    body = `<div class="note">Was im Fundus liegt, kann weg. Inserate heute: <b>${S.klLeft} von 2</b></div>` + (S.fundus.length ? S.fundus.map((f, i) => `<div class="item"><span>${f.n}</span><b>VB ${eur(f.v)}</b><button class="btn sm" data-act="sell" data-arg="${i}" ${S.klLeft ? '' : 'disabled'}>Inserieren</button></div>`).join('') : '<div class="note">Der Fundus ist leer. Neue Ausrüstung kaufen, dann wandert die alte hierher.</div>');
+    body = `<div class="note">Was im Fundus liegt, kann weg. Inserate heute: <b>${S.klLeft} von 2</b></div>` + (S.fundus.length ? S.fundus.map((f, i) => `<div class="item"><span>${f.n}</span><b>VB ${eur(f.v)}</b><button class="btn sm" data-act="sell" data-arg="${i}" ${S.klLeft ? '' : 'disabled'}>Inserieren</button></div>`).join('') : '<div class="note">Der Fundus ist leer. Neue Ausrüstung kaufen, dann wandert die alte hierher.</div>')
+      + `<div class="note" style="margin-top:6px"><b>Angebote in Ihrer Nähe</b> (gebraucht, ohne Gewähr, ohne Rücknahme, ohne Worte)</div>` + ((S.offers || []).length ? S.offers.map((o, i) => { const k = D.kauf.find(x => x.id === o.id), h = hero(k.hero); return `<div class="item kauf"><span><b>${k.n}</b><br><small>${k.who} · für ${H(k.hero).name}${h ? ` (Ausrüstung jetzt ${h.gear} %)` : ''} · Zustand laut Anzeige: „${k.zu}“</small></span><b>${eur(k.cost)}</b><button class="btn sm" data-act="kauf" data-arg="${i}" ${o.sold || !h ? 'disabled' : ''}>${o.sold ? 'Abgeholt' : 'Kaufen'}</button></div>`; }).join('') : '<div class="note">Heute nichts. Nur ein Klavier zum Selbstabholen, 4. Stock.</div>');
   }
   L.app.innerHTML = win('app', title, `<div class="ab">${body}<div class="mbb" style="padding:6px 0 0"><button class="btn" data-act="appclose">Schließen</button></div></div>`);
 }
@@ -348,10 +363,10 @@ function buyerDlg() {
 /* ---------- Ende ---------- */
 /* ---------- FristFuchs24: Zwischenbescheide ---------- */
 const FF = D.ff;
-function ffMail(i) {
-  const m = FF.mail[i]; snd('ding');
-  R.modal = { html: dlg('Posteingang – 1 neue Nachricht (ungefragt)', `<div class="ffm"><div class="ffh"><img src="${ico('post')}"><div><b>Von:</b> ${FF.from}<br><b>Betreff:</b> ${m.re}</div></div><div class="fft">${m.t}</div><div class="ffs">${FF.small} <a data-act="ffunsub">Abmelden</a></div></div>
-    <div class="mbb"><button class="btn def" data-act="ffshop">${m.yes}</button><button class="btn" data-act="ffno">${m.no}</button></div>`, 'width:400px', 'ff'), then: () => rAll() };
+function mailDlg(k) {
+  const m = D.mails[k], isFF = !!m.ff; snd('click');
+  R.modal = { html: dlg('Post – Nachricht', `<div class="ffm"><div class="ffh"><img src="${ico(m.ic || 'post')}"><div><b>Von:</b> ${m.from}<br><b>Betreff:</b> ${m.re}</div></div><div class="fft">${m.t}</div>${isFF ? `<div class="ffs">${FF.small} <a data-act="ffunsub">Abmelden</a></div>` : ''}</div>
+    <div class="mbb">${isFF ? `<button class="btn def" data-act="ffshop">${m.yes}</button><button class="btn" data-act="ffno">${m.no}</button>` : `<button class="btn def" data-act="mclose">${m.btn || 'Abheften'}</button>`}</div>`, 'width:400px', 'ff'), then: () => rAll() };
   rModal();
 }
 function ffShop() {
@@ -415,6 +430,16 @@ const acts = {
   about() { R.menu = null; rHud(); note('info', 'Info über Programm-Manager', '<b>HELDOS 3.11 für Arbeitsgruppen</b><br>Dieses Produkt ist lizenziert für: Amt für Heldenangelegenheiten<br><br>Erweiterter Modus für 386-PCs<br>Arbeitsspeicher: 412 KB frei<br>Systemressourcen: 3 % frei (wie Ihr Budget)', null, () => rAll(), 'OK'); },
   kl() { R.menu = null; rHud(); say(cos(K.tips), 0, 8); },
   splashkl() { const b = L.full.querySelector('.bub'); if (b) b.textContent = cos(K.splash); snd('click'); },
+  mread(k) { const m = (S.mails || []).find(x => x.k === k); if (!m) return; m.read = 1; save(); rHud(); rApp(); mailDlg(k); },
+  mclose() { R.modal = null; rModal(); snd('click'); rAll(); },
+  kauf(i) {
+    const o = (S.offers || [])[+i]; if (!o || o.sold) return; const k = D.kauf.find(x => x.id === o.id), h = hero(k.hero); if (!h) return;
+    o.sold = 1; S.kasse -= k.cost; toFundus(h);
+    const oops = rnd() < k.oops; h.gear = oops ? ri(8, 16) : ri(k.q[0], k.q[1]);
+    const ch = [['Kasse ' + sg(-k.cost) + ' €', false], [`Ausrüstung ${H(k.hero).name}: ${h.gear} %`, !oops], ['Fundus +1', true]];
+    if (oops) { h.status = clamp(h.status - 2); ch.push([`Beliebtheit ${H(k.hero).name} −2`, false]); }
+    snd(oops ? 'bad' : 'cash'); note(oops ? 'warn' : 'ok', 'Abholung (nur Barzahlung, Hinterhof)', oops ? k.bad : k.r, ch, after);
+  },
   ffshop() { R.menu = null; snd('click'); rHud(); ffShop(); },
   ffno() { R.modal = null; rModal(); snd('click'); rAll(); say(cos(FF.kno), 1, 6); },
   ffunsub() { snd('bad'); R.modal.html = dlg('Abmeldung', `<div class="mb"><img src="${ico('info')}"><div class="tx">${FF.unsub}</div></div><div class="mbb"><button class="btn def" data-act="ffno">Na gut</button></div>`, 'width:360px'); rModal(); },
@@ -500,7 +525,7 @@ addEventListener('pointerdown', e => {
   // Offenes Menü sofort schließen, sobald irgendwo anders hingetippt wird (ohne Neuaufbau, damit der Klick sein Ziel behält)
   if (R.menu && !(e.target.closest && e.target.closest('.menubar'))) {
     const inDrop = e.target.closest && e.target.closest('.drop'); if (inDrop) return;
-    R.menu = null; L.pm.querySelectorAll('.drop').forEach(d => d.remove()); L.pm.querySelectorAll('.menubar span.on').forEach(x => x.classList.remove('on')); repaint();
+    R.menu = null; L.menu.innerHTML = ''; L.pm.querySelectorAll('.menubar span.on').forEach(x => x.classList.remove('on')); repaint();
   }
 }, true);
 document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume(); } catch (e) {} });

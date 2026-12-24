@@ -15,7 +15,7 @@ html, body { height: 100%; background: #000; overflow: hidden; touch-action: man
 /* Ebenen füllen die ganze Bühne: Ohne Höhe ragten Fenster und Menüs aus einer 0 px hohen Ebene heraus, manche Handy-Browser ließen dann beim Schließen Bildreste stehen */
 #l-pm, #l-app, #l-cases { height: 100%; pointer-events: none; }
 #l-pm > *, #l-app > *, #l-cases > * { pointer-events: auto; }
-#l-pm { z-index: 10; } #l-app { z-index: 20; } #l-cases { z-index: 30; } #l-kl { z-index: 25; } #l-modal { z-index: 900; } #l-full { z-index: 950; }
+#l-pm { z-index: 10; } #l-app { z-index: 20; } #l-cases { z-index: 30; } #l-kl { z-index: 25; } #l-menu { z-index: 800; height: 100%; pointer-events: none; } #l-menu > * { pointer-events: auto; } #l-modal { z-index: 900; } #l-full { z-index: 950; }
 img { image-rendering: pixelated; display: block; }
 b { font-weight: 700; }
 #stage.shake { animation: shake .4s; }
@@ -154,7 +154,7 @@ b { font-weight: 700; }
 .rl div.sum { border-top: 1px solid #000; margin-top: 2px; padding-top: 2px; font-weight: 700; }
 @keyframes rin { to { opacity: 1; } }
 
-/* Käpt’n Klammer */
+/* Schnippy */
 #l-kl { pointer-events: none; height: 100%; }
 .kl { position: absolute; right: 4px; bottom: 2px; width: 64px; height: 80px; pointer-events: auto; cursor: pointer; animation: bob 1.6s steps(2) infinite; }
 @keyframes bob { 50% { transform: translateY(-2px); } }
@@ -201,7 +201,7 @@ b { font-weight: 700; }
 .port .grp { left: 0; top: calc(var(--sh) - 63px); width: 262px; }
 .port .grp .tb { display: none; }
 .port .grp .gb { display: flex; padding: 3px 0 0; }
-.port .ico { width: 63px; padding: 1px 0 3px; }
+.port .ico { width: 52px; padding: 1px 0 3px; }
 .port .ico .n { right: 6px; }
 .port .kl { right: 3px; bottom: 2px; width: 48px; height: 60px; }
 .port .bub { right: 4px; bottom: 68px; width: 262px; }
@@ -257,6 +257,12 @@ b { font-weight: 700; }
 @keyframes ffshow { to { visibility: visible; } }
 .port .frist { flex-wrap: wrap; } .port .frist .btn.zb { min-height: 24px; }
 .port .ffsteps { min-height: 84px; }
+
+/* Post und Ankauf */
+.item.mail img { width: 32px; height: 32px; flex: none; } .item.mail span { line-height: 13px; } .item.mail span b { font-weight: 400; } .item.mail.neu span, .item.mail.neu span b { font-weight: 700; }
+.item small { color: #808080; font-size: 11px; } .item.mail > small { flex: none; }
+.item.kauf span { line-height: 13px; }
+.port .item.mail > small { display: none; }
 
 /* Touch-Geräte: kein hängenbleibender Hover-Zustand nach dem Antippen */
 @media (hover: none) {

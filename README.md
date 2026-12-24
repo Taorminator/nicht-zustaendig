@@ -1,6 +1,6 @@
 # NICHT ZUSTÄNDIG!
 
-**Die Superhelden-Verwaltungs-Simulation.** Zehn Arbeitstage im Amt für Heldenangelegenheiten: Vorgänge mit Frist, Pressestelle, Sockenverkauf, Kleinanzeigen und ein Helfer namens Käpt'n Klammer. Optik: Windows 3.1, mit Absicht.
+**Die Superhelden-Verwaltungs-Simulation.** Zehn Arbeitstage im Amt für Heldenangelegenheiten: Vorgänge mit Frist, Pressestelle, Sockenverkauf, Kleinanzeigen und ein Helfer namens Schnippy. Optik: Windows 3.1, mit Absicht.
 
 ## Spielen
 
