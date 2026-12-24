@@ -155,6 +155,7 @@ function buildDay() {
 }
 function startDay() {
   S.phase = 'day'; buildDay(); R.app = null; R.spawn = 1.5; save(); rAll();
+  if (S.day >= 2 && !S.flags.ff) { S.flags.ff = 1; ffMail(0); } else if (S.day >= 6 && S.flags.ff && !S.flags.ff2) { S.flags.ff2 = 1; ffMail(1); }
   if (S.day === 1 && !S.flags.tut) { R.tut = 0; tutStep(); } else say(`${D.days[S.day - 1]}, Tag ${S.day} von ${DAYS}. ${cos(K.neu)}`, 0, 5);
 }
 function tutStep() {
@@ -258,7 +259,7 @@ const nr = o => `${String(o.n).padStart(4, '0')}/${S.day}`;
 function clockStr() { const m = S.phase === 'day' ? Math.round((S.total ? S.doneToday / S.total : 0) * 480 / 5) * 5 : 480; return `${String(8 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 function rHud() {
   if (!S) { L.pm.innerHTML = ''; return; }
-  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Käpt’n Klammer abschalten', 1]], hilfe: [['kl', 'Tipp von Käpt’n Klammer'], ['about', 'Info…']] };
+  const menus = { datei: [['save', 'Speichern'], ['new', 'Neue Probezeit…'], 0, ['quit', 'Beenden']], opt: [['mute', `Ton: ${opt.mute ? 'aus' : 'an'}`], ['mus', `Musik: ${opt.mus ? 'an' : 'aus'}`], ['hot', `Farbschema: ${opt.hot ? 'Behördengrau' : 'Hotdog-Stand'}`], 0, ['nokl', 'Käpt’n Klammer abschalten', 1]], hilfe: [['kl', 'Tipp von Käpt’n Klammer'], ['about', 'Info…']].concat(S.flags.ff ? [0, ['ffshop', 'FristFuchs24 (Anzeige)']] : []) };
   const left = { datei: 0, opt: 44, hilfe: 108 };
   const drop = R.menu ? `<div class="drop" style="left:${left[R.menu]}px">${menus[R.menu].map(m => (m ? `<div class="${m[2] ? 'dis' : ''}" data-act="${m[0]}">${m[1]}</div>` : '<hr>')).join('')}</div>` : '';
   const m = (k, t) => `<span class="${R.menu === k ? 'on' : ''}" data-act="menu" data-arg="${k}"><u>${t[0]}</u>${t.slice(1)}</span>`;
@@ -279,7 +280,7 @@ function caseHtml(o, top, idx) {
   const f = clamp(1 - o.left / o.total, 0, 1);
   const body = `<div class="cb"><div class="ch"><img src="${img}"><div><b>Von:</b> ${fill(c.from, o.hid)}<br><b>Betreff:</b> ${fill(c.re, o.hid)}</div></div>
     <div class="ct">${c.ic === 'finn' ? 'Hi,' : 'Sehr geehrte Sachbearbeitung,'}<br>${fill(c.t, o.hid)}${cards}<div class="sig">${c.sig || ''}</div></div>
-    <div class="frist">Frist: <div class="prog ${f > .72 ? 'hotp' : ''}"><i style="width:calc(${f * 100}% - 2px)"></i></div></div></div>
+    <div class="frist">Frist: <div class="prog ${f > .72 ? 'hotp' : ''}"><i style="width:calc(${f * 100}% - 2px)"></i></div>${o.zb ? '<span class="zbst">Zwischenbescheid erteilt</span>' : S.flags.ff ? `<button class="btn sm zb" data-act="zb" data-arg="${o.n}" title="Zwischenbescheid: setzt die Frist zurück">Wegatmen (${S.zb || 0})</button>` : ''}</div></div>
     <div class="cbtns">${opts.map((op, i) => `<button class="btn" data-act="opt" data-arg="${o.n},${i}">${top ? `<u>${i + 1}</u>&nbsp; ` : ''}${fill(op[0], o.hid)}</button>`).join('')}</div>`;
   return win(`case ${top ? '' : 'off'} ${R.fresh === o.n ? 'new' : ''}`, `Vorgang ${nr(o)}`, body, `--s:${PORT ? idx : o.slot}`, `data-n="${o.n}"`);
 }
@@ -345,6 +346,34 @@ function buyerDlg() {
 }
 
 /* ---------- Ende ---------- */
+/* ---------- FristFuchs24: Zwischenbescheide ---------- */
+const FF = D.ff;
+function ffMail(i) {
+  const m = FF.mail[i]; snd('ding');
+  R.modal = { html: dlg('Posteingang – 1 neue Nachricht (ungefragt)', `<div class="ffm"><div class="ffh"><img src="${ico('post')}"><div><b>Von:</b> ${FF.from}<br><b>Betreff:</b> ${m.re}</div></div><div class="fft">${m.t}</div><div class="ffs">${FF.small} <a data-act="ffunsub">Abmelden</a></div></div>
+    <div class="mbb"><button class="btn def" data-act="ffshop">${m.yes}</button><button class="btn" data-act="ffno">${m.no}</button></div>`, 'width:400px', 'ff'), then: () => rAll() };
+  rModal();
+}
+function ffShop() {
+  const n = S.zb || 0, full = n >= 3;
+  R.modal = { html: dlg('FristFuchs24 – Ihr Warenkorb (wurde für Sie gefüllt)', `<div class="ffm"><div class="ffh"><img src="${ico('fuchs')}"><div><b>Zwischenbescheid</b> (Original, fast)<br>${FF.what}</div></div>
+    <div class="ffhot">${FF.hot}</div>
+    <div class="ffck" data-act="ffabo"><i>X</i><span>${FF.abo}</span></div>
+    <div class="ffn">Ihr Vorrat: <b>${n} von 3</b>${full ? ' – ' + FF.full : ''}</div></div>
+    <div class="mbb col"><button class="btn def" data-act="ffbuy" data-arg="1" ${full ? 'disabled' : ''}>1 Zwischenbescheid – ${eur(FF.p1)}</button><button class="btn" data-act="ffbuy" data-arg="3" ${n ? 'disabled' : ''}>Sparpaket: 3 zum Preis von 3 – ${eur(FF.p1 * 3)}</button></div>
+    <div class="ffs c"><a data-act="ffno">${FF.no}</a></div>`, 'width:380px', 'ff'), then: () => rAll() };
+  rModal();
+}
+function ffPay(k) {
+  const amt = FF.p1 * k, vd = FF.verd * k;
+  S.kasse -= amt; S.verd = clamp(S.verd + vd); S.zb = (S.zb || 0) + k; snd('cash'); rHud();
+  const btc = (amt / 71000).toFixed(4).replace('.', ',');
+  R.modal = { html: dlg('ÜBERWEIS.EXE – Auftrag wird ausgeführt', `<div class="ffm"><table class="fftx"><tr><td>Auftraggeber</td><td>${FF.payer}</td></tr><tr><td>Empfänger</td><td class="mono">${FF.addr}</td></tr><tr><td>Betrag</td><td>${eur(amt)} = ${btc} BTC <small>(${FF.kurs})</small></td></tr><tr><td>Zweck</td><td>${FF.zweck}</td></tr></table>
+    <div class="prog ffp"><i></i></div><div class="ffsteps">${FF.steps.map((t, i) => `<div style="animation-delay:${.5 + i * .65}s">${t}</div>`).join('')}</div></div>
+    <div class="mbb ffgo" style="animation-delay:${.6 + FF.steps.length * .65}s"><button class="btn def" data-act="ffdone" data-arg="${k}">Quittung abheften</button></div>`, 'width:390px', 'ff'), then: () => rAll() };
+  rModal();
+}
+
 function ending(kind) {
   const ch = charts(), pos = ch.findIndex(x => x.own) + 1, own = S.heroes.reduce((a, h) => a + h.status, 0);
   S.score = 0; const score = S.score = Math.round(S.kasse / 100 + S.ruf * 2 + own / 2 + (pos === 1 ? 40 : pos === 2 ? 20 : 0) - S.verd - S.streik / 2 - S.miss * 5);
@@ -386,6 +415,17 @@ const acts = {
   about() { R.menu = null; rHud(); note('info', 'Info über Programm-Manager', '<b>HELDOS 3.11 für Arbeitsgruppen</b><br>Dieses Produkt ist lizenziert für: Amt für Heldenangelegenheiten<br><br>Erweiterter Modus für 386-PCs<br>Arbeitsspeicher: 412 KB frei<br>Systemressourcen: 3 % frei (wie Ihr Budget)', null, () => rAll(), 'OK'); },
   kl() { R.menu = null; rHud(); say(cos(K.tips), 0, 8); },
   splashkl() { const b = L.full.querySelector('.bub'); if (b) b.textContent = cos(K.splash); snd('click'); },
+  ffshop() { R.menu = null; snd('click'); rHud(); ffShop(); },
+  ffno() { R.modal = null; rModal(); snd('click'); rAll(); say(cos(FF.kno), 1, 6); },
+  ffunsub() { snd('bad'); R.modal.html = dlg('Abmeldung', `<div class="mb"><img src="${ico('info')}"><div class="tx">${FF.unsub}</div></div><div class="mbb"><button class="btn def" data-act="ffno">Na gut</button></div>`, 'width:360px'); rModal(); },
+  ffabo() { snd('bad'); say(FF.kabo, 1, 6); },
+  ffbuy(k) { k = +k; if ((S.zb || 0) + k > 3) return; ffPay(k); },
+  ffdone(k) { k = +k; R.modal = null; note('ok', 'Zahlung bestätigt', fill(FF.done[k === 3 ? 1 : 0]), [['Kasse ' + sg(-FF.p1 * k) + ' €', false], ['Verdacht +' + FF.verd * k, false], ['Zwischenbescheid +' + k, true]], after); },
+  zb(n) {
+    const o = S.open.find(x => x.n === +n); if (!o || o.zb || R.modal) return;
+    if (!(S.zb > 0)) return acts.ffshop();
+    S.zb--; o.zb = 1; o.left = o.total; o.warned = 0; snd('stamp' in SND ? 'stamp' : 'ok'); rCases(); save(); say(cos(FF.kzb), 0, 5);
+  },
   hush() { clearTimeout(R.bubT); R.bub = null; rKl(); },
   tut() { R.tut++; snd('click'); tutStep(); },
   tutskip() { R.tut = 99; tutStep(); },
@@ -446,6 +486,7 @@ stage.addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (R.modal || R.splash || (S && S.phase === 'end')) { if (e.key === 'Enter') { const b = (R.modal ? L.modal : L.full).querySelector('.btn.def'); if (b) b.click(); } return; }
   if (R.tut >= 0) { if (e.key === 'Enter') acts.tut(); return; }
+  if (S && S.phase === 'day' && S.open.length && /^[wW]$/.test(e.key) && S.flags.ff) return acts.zb(S.open[S.open.length - 1].n);
   if (S && S.phase === 'day' && S.open.length && /^[123]$/.test(e.key)) choose(S.open[S.open.length - 1].n, +e.key - 1);
 });
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); addEventListener('load', fit);

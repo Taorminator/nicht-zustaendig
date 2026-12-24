@@ -548,5 +548,36 @@ const ranks = [
 const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Mo', 'Di', 'Mi', 'Do', 'Fr'];
 const okBtn = ['Zur Kenntnis genommen', 'Abheften', 'Na toll.', 'OK', 'Vermerkt', 'Weiter im Text', 'Aha.'];
 
-return { heroes, rivals, cands, fundus0, shops, pr, li, buyers, scam, cases: c, scripted, perDay, random, finale, klammer, over, ranks, days, okBtn };
+/* ---------- FristFuchs24: dubioser Newsletter, verkauft Zwischenbescheide ---------- */
+const ff = {
+  p1: 500, verd: 3,
+  from: 'FristFuchs24 &lt;noreply@fristfuchs24.biz&gt;',
+  small: 'Sie erhalten diese Nachricht, weil Sie eine Behörde sind oder kennen.',
+  mail: [
+    { re: 'Sachbearbeiter HASSEN diesen Trick (Nr. 4 ist sogar erlaubt)',
+      t: 'Hallo {{Vorname}},<br>Sie haben diesen Newsletter abonniert, indem Sie existieren. Danke dafür.<br><br>Fristen sind nur ein Mindset. Mit einem <b>Zwischenbescheid</b> teilen Sie dem Absender mit, dass sein Anliegen eingegangen ist. Mehr teilen Sie nicht mit. Die Frist beginnt von vorn. Behörden machen das seit 1871 kostenlos. Bei uns kostet es nur Geld.<br><br>Bezahlt wird bequem per Umwidmung. Sie müssen nichts verstehen.<br><br>Ihr Coach Kevin<br><small>Zertifizierter Fristen-Coach (Zertifikat selbst ausgestellt, nach DIN A4)</small>',
+      yes: 'Zum Angebot', no: 'Später (wir fragen wieder)' },
+    { re: 'Wir vermissen Sie (seit 4 Tagen, 2 Stunden, 11 Minuten)',
+      t: 'Hallo {{Vorname}},<br>unser System meldet: Bei Ihnen laufen Fristen. Einfach so. Ohne uns.<br><br>Das tut uns weh, und wir sind ein Unternehmen. Deshalb haben wir Ihren Warenkorb schon gefüllt und Ihre Zustimmung vorsorglich vermutet.<br><br>Übrigens: Ihre Abmeldung vom Newsletter haben wir erhalten. Sie befindet sich in Bearbeitung. Wir schicken Ihnen dazu einen Zwischenbescheid.<br><br>Ihr Coach Kevin<br><small>Jetzt auch als Podcast: „Wegatmen – der Fristen-Talk“</small>',
+      yes: 'Warenkorb ansehen', no: 'Später (wir fragen wieder)' },
+  ],
+  what: 'Setzt die Frist eines Vorgangs auf null. Einmal je Vorgang. Der Absender erfährt, dass man sich kümmert. Wer und wann, erfährt er nicht.',
+  hot: 'NUR NOCH 3 STÜCK! 14 andere Sachbearbeitungen sehen sich dieses Angebot gerade an. Eine davon sitzt neben Ihnen.',
+  abo: 'Ja, ich will das Abo „Fristlos glücklich“ (kündbar per Brieftaube, Kündigungsfrist: gestern)',
+  full: 'mehr passt nicht in die Schublade.',
+  no: 'Nein danke, ich versäume gern Fristen und enttäusche mein Umfeld',
+  unsub: 'Ihre Abmeldung war erfolgreich.<br><br>Zur Bestätigung haben wir Sie für drei weitere Newsletter angemeldet: „Fristen-Hacks täglich“, „Fristen-Hacks stündlich“ und „Kevin privat“.',
+  payer: 'Finanzamt Mitte, Kasse 3 <small>(über Ihr Dienstkonto, merkt keiner)</small>',
+  addr: 'bc1qfr1stfuchs24amtsh1lfe0kev1n7x',
+  kurs: 'Kurs nach Gefühl',
+  zweck: 'Büromaterial (Locher, div.)',
+  steps: ['Mittel werden umgewidmet … erledigt', 'Beleg wird rückdatiert … erledigt', 'Blockchain wird informiert … Block 3 von 6', 'Blockchain hat Rückfragen … ignoriert', 'Zwischenbescheid wird gefaxt … angekommen'],
+  done: ['Der Zwischenbescheid liegt in Ihrer Schublade. Auf der Quittung steht „Büromaterial“. Technisch gesehen ist Papier Büromaterial.<br><br>An jedem Vorgang gibt es jetzt den Knopf <b>Wegatmen</b> (Taste W).',
+    'Drei Zwischenbescheide liegen in Ihrer Schublade. Das Sparpaket hat Ihnen exakt nichts gespart. Coach Kevin nennt das „Preisstabilität“.<br><br>An jedem Vorgang gibt es jetzt den Knopf <b>Wegatmen</b> (Taste W).'],
+  kzb: ['Weggeatmet. Der Absender hat jetzt ein Schreiben, in dem steht, dass er ein Schreiben bekommt.', 'Zwischenbescheid raus. Inhaltlich leer, formal einwandfrei. So mag ich das.', 'Die Frist läuft neu. Das Problem ist dasselbe, aber es hat jetzt ein Aktenzeichen mehr.', 'Einatmen. Ausatmen. Abheften. Sie lernen schnell.'],
+  kno: ['Abgelehnt. FristFuchs24 wertet das als „vielleicht“.', 'Sie haben das Fenster geschlossen. Kevin hat es gemerkt. Kevin merkt alles.', 'Kein Kauf. Der Warenkorb bleibt für Sie gefüllt, bis einer von Ihnen in Rente geht.'],
+  kabo: 'Das Häkchen lässt sich nicht entfernen. Laut AGB ist es „dekorativ“. Ich habe die AGB gelesen. Alle 412 Seiten.',
+};
+
+return { ff, heroes, rivals, cands, fundus0, shops, pr, li, buyers, scam, cases: c, scripted, perDay, random, finale, klammer, over, ranks, days, okBtn };
 })();
