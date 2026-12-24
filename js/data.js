@@ -493,6 +493,140 @@ const scripted = {
 const perDay = d => (d === 1 ? 3 : 4);
 const random = Object.keys(c).filter(k => k[0] === 'r');
 
+/* ---------- Stufe 2: Beförderung zur Referatsleitung ---------- */
+const UNH = 'Mit bösen Grüßen · Az. 0001/UNH (Ihr Zeichen, mein Zeichen)';
+c.m11urkunde = { from: 'Amtsleitung, Vorzimmer', re: 'Ihre Beförderung (Zielvereinbarung anbei)', ic: 'amt',
+  t: 'Sie sind jetzt Referatsleitung. Sie haben drei Untergebene, ein Fenster und Ziele. Die Ziele wurden ohne Sie vereinbart, das spart Zeit. Bitte wählen Sie Ihren Führungsstil. Die Auswahl ist verbindlich und wird im Flur ausgehängt.',
+  sig: 'Mit ergebnisoffenen Grüßen',
+  o: [['Führen durch Vorbild', 'Sie kommen als Erste und gehen als Letzte. Nach zwei Tagen merkt das Team: Dann muss es das ja nicht. Die Stimmung ist gut. Ihre nicht.', { streik: -6, kasse: -200 }],
+      ['Führen durch Rundmail', 'Sie schreiben 14 Rundmails vor dem Mittag, jede mit „Kurze Info“ im Betreff und drei Seiten Anhang. Niemand liest sie. Alle sind informiert. Juristisch.', { verd: -5, streik: 5 }],
+      ['Führen durch Abwesenheit', 'Sie hängen ein Schild an die Tür: „Bin im Termin“. Es hängt jetzt dauerhaft. Das Team arbeitet wie vorher, nur fragt es niemanden mehr. Die Zahlen steigen. Das sollte Ihnen zu denken geben.', { kasse: 400, ruf: -2 }]],
+  miss: ['Sie haben keinen Stil gewählt. Im Flur hängt jetzt: „Führungsstil: ungeklärt“. Das Team führt darunter eine Strichliste.', { streik: 6 }] };
+c.m11unheil = { from: 'Dr. Unheil, Erzschurke', re: 'Glückwunsch und Angebot (vertraulich)', ic: 'schurke',
+  t: 'ich gratuliere zur Beförderung. Wir sollten reden, von Führungskraft zu Führungskraft. Ich biete einen Nichtangriffspakt: Ich verschone Ihre Stadt montags bis donnerstags, Sie verschonen mich mit Ihren Helden. Freitags bleibt alles wie bisher, man hat ja Traditionen. Bitte antworten Sie zügig. Ich kenne Ihre Fristen. Besser, als Ihnen lieb ist.',
+  sig: UNH,
+  o: [['Pakt unterschreiben (800 € „Verwaltungsgebühr“)', 'Unterschrieben. Vier Tage die Woche ist Ruhe. Dr. Unheil schickt eine Empfangsbestätigung. Sie trägt Ihren Eingangsstempel. Das kann nicht sein, der Stempel lag die ganze Zeit in Ihrer Schublade.', { kasse: -800, ruf: 5, st: { all: -2 } }],
+      ['Ablehnen, mit Rechtsbehelfsbelehrung', 'Sie lehnen ab, sauber begründet auf drei Seiten. Dr. Unheil legt Widerspruch ein. Fristgerecht, formgerecht, auf Ihrem Briefpapier. Woher hat er das?', { ruf: 2, verd: 3 }],
+      ['Gegenangebot: nur Dienstag bis Donnerstag', 'Er nimmt an, ohne zu zögern. Fast so, als hätte er genau dieses Gegenangebot erwartet. Fast so, als hätte er es selbst formuliert.', { ruf: 3, st: { all: -1 } }]],
+  miss: ['Keine Antwort. Dr. Unheil wertet das als Zustimmung und hängt den Pakt am Rathaus aus. Mit Ihrer Unterschrift. Sie sieht echt aus. Sehr echt.', { ruf: -5, verd: 4 }] };
+c.m12unheil = { from: 'Dr. Unheil, Erzschurke', re: 'Forderung: Absetzung eines Helden Ihrer Wahl', ic: 'schurke',
+  t: 'zur Vertrauensbildung erwarte ich ein Zeichen. Setzen Sie einen Helden ab. Welchen, ist mir gleich, Sie kennen die Personalakten ja. Ich übrigens auch, Wort für Wort. Im Gegenzug verzichte ich auf den Angriff auf die Kfz-Zulassungsstelle. Der wäre ohnehin an der Wartezeit gescheitert.',
+  sig: UNH,
+  o: [['Zusagen (Absetzen geht in der Heldenakte)', 'Sie sagen zu. Dr. Unheil bedankt sich „für die gute Zusammenarbeit im Haus“. Im Haus. Das hat er geschrieben. Sie lesen es dreimal.', { verd: 3, ruf: 2 }],
+      ['Verweigern: „Personalhoheit“', 'Sie verweisen auf Ihre Personalhoheit. Dr. Unheil antwortet, er respektiere das. Er habe da „ganz ähnliche Ansichten, um nicht zu sagen dieselben“.', { st: { all: 2 }, ruf: -2 }],
+      ['Stattdessen den Praktikanten anbieten', 'Sie bieten Finn an. Dr. Unheil lehnt ab: Den habe er schon. Finn bestätigt das auf Nachfrage. Er dachte, das sei dieselbe Abteilung.', { streik: 3, verd: 2 }]],
+  miss: ['Dr. Unheil hat die Zulassungsstelle angegriffen. Er zog eine Nummer und sitzt seitdem dort. Die Presse fragt, warum Ihr Parkausweis in seinem Auto liegt.', { ruf: -4, verd: 5 }] };
+c.m13unheil = { from: 'Dr. Unheil, Erzschurke', re: 'Terminfindung (Doodle anbei)', ic: 'schurke',
+  t: 'wir sollten uns persönlich treffen. Ich habe in Ihrem Kalender nachgesehen: Donnerstag, 14 Uhr, sind Sie frei. Ich auch. Das ist kein Zufall, das ist bei uns immer so. Als Ort schlage ich Ihr Büro vor. Ich habe einen Schlüssel.',
+  sig: UNH,
+  o: [['Termin bestätigen', 'Donnerstag, 14 Uhr. Sie sitzen allein im Büro und warten. Niemand kommt. Um 15 Uhr liegt ein Protokoll auf Ihrem Tisch: „Gespräch konstruktiv, beide Seiten einig.“ In Ihrer Handschrift.', { verd: 4, ruf: 3 }],
+      ['Verlegen auf nach Feierabend', 'Dr. Unheil lehnt ab: Nach Feierabend arbeite er grundsätzlich nicht. Das habe er „hier im Haus so gelernt“.', { streik: -2, verd: 2 }],
+      ['Hausverbot erteilen', 'Sie erteilen Dr. Unheil Hausverbot. Am nächsten Morgen lässt der Pförtner Sie nicht hinein. Es dauert vierzig Minuten und kostet einen neuen Dienstausweis.', { kasse: -300, ruf: -2, verd: 3 }]],
+  miss: ['Der Termin fand ohne Sie statt. Laut Protokoll waren Sie trotzdem anwesend. Und haben allem zugestimmt.', { verd: 6 }] };
+c.m14reise = { from: 'Reisekostenstelle', re: 'Dienstreiseantrag Dr. Unheil (zur Genehmigung durch Sie)', ic: 'amt',
+  t: 'uns liegt ein Dienstreiseantrag von Herrn Dr. Unheil vor: „Vulkaninsel, 3 Tage, Zweck: Weltherrschaft (Vorbereitung)“. Kostenstelle ist Ihr Referat. Der Antrag ist bereits unterschrieben, und zwar von Ihnen: einmal als Antragsteller, einmal als Vorgesetzte Stelle. Wir bitten um Aufklärung, notfalls um eine dritte Unterschrift.',
+  sig: 'Mit erstaunten Grüßen',
+  o: [['Genehmigen (1.200 €, Bahn 2. Klasse)', 'Genehmigt. Zur Vulkaninsel fährt keine Bahn. Dr. Unheil reicht Taxiquittungen ein. Sie finden sie morgens in Ihrer eigenen Jackentasche.', { kasse: -1200, verd: 5 }],
+      ['Ablehnen: „Dienstliches Interesse fehlt“', 'Abgelehnt. Am Abend sind Sie seltsam enttäuscht und wissen nicht, warum. Sie hatten sich auf nichts gefreut. Oder doch?', { verd: -3, streik: 2 }],
+      ['Als Fortbildung umdeklarieren (600 €)', 'Aus „Weltherrschaft“ wird „Führungskräfteentwicklung“. Das geht ohne Rückfrage durch. Inhaltlich ist es auch nicht ganz falsch.', { kasse: -600, verd: 2, ruf: 2 }]],
+  miss: ['Der Antrag gilt nach drei Tagen als genehmigt. Die Vulkaninsel ist gebucht. Auf Ihren Namen. Mit Ihrer Bonuskarte.', { kasse: -1500, verd: 6 }] };
+c.m15final = { from: 'Personalstelle, Sachgebiet Nebentätigkeiten', re: 'Fund in Ihrer Personalakte: Nebentätigkeit „Erzschurke“', ic: 'schurke', frist: 90, nodel: 1,
+  t: 'bei der Durchsicht Ihrer Akte fanden wir das Formblatt N-7, genehmigt 1998 und nie widerrufen: Nebentätigkeit „Erzschurke (Dr. Unheil)“, bis 8 Wochenstunden, außerhalb der Kernzeit. Sie verhandeln demnach seit Tagen mit sich selbst. Das ist zulässig, aber mitbestimmungspflichtig. Dr. Unheil sitzt bereits in Ihrem Büro. Genau genommen saß er dort immer. Bitte kommen Sie zu einer Einigung. Mit sich.',
+  sig: 'Mit kollegialen Grüßen (an Sie beide)',
+  o: [['Mir entgegenkommen: Weltherrschaft halbtags', 'Sie einigen sich mit sich auf halbtags: vormittags retten, nachmittags bedrohen, freitags ab eins macht jeder seins. Beide Seiten sprechen von einem fairen Kompromiss. Es ist dieselbe Seite. Das Protokoll unterschreiben Sie doppelt.', { ruf: 6, verd: -8, kasse: 1500 }],
+      ['Hart bleiben (gegen mich)', 'Sie bleiben hart. Dr. Unheil auch. Nach neun Stunden geben Sie nach, und zwar beide gleichzeitig. Die Nebentätigkeit ruht. Sie fehlt Ihnen sofort. Die Stadt ist sicher, vor allem vor Ihnen.', { ruf: 10, st: { all: 4 }, kasse: -800 }],
+      ['Vertagen (einvernehmlich, mit mir)', 'Sie vertagen sich. Einstimmig. Der nächste Termin ist in sechs Wochen. Sie haben beide zugesagt und werden beide absagen. Bis dahin gilt der Zwischenbescheid. Den haben Sie sich selbst geschickt.', { verd: -4, streik: -4, ruf: 2 }]],
+  miss: ['Sie sind zur Verhandlung mit sich selbst nicht erschienen. Dr. Unheil schon. Er hat gewonnen. Sie gratulieren sich nicht.', { ruf: -10, verd: 8 }] };
+
+c.xziel = { from: 'Controlling', re: 'Kennzahl „Gerettete je Vollzeitstelle“ unter Plan', ic: 'norm',
+  t: 'Ihr Referat rettet 0,7 Personen je Vollzeitstelle und Tag. Der Plan sieht 0,9 vor. Bitte legen Sie Maßnahmen dar oder ändern Sie die Zählweise.',
+  sig: 'Mit kennzahlenbasierten Grüßen',
+  o: [['Zählweise ändern (Haustiere zählen mit)', 'Ab sofort zählt jeder Dackel. Die Kennzahl steigt auf 2,4. Das Controlling lobt die „Trendwende“ und fragt nicht nach.', { ruf: 3, verd: 4 }],
+      ['Maßnahmenplan, 40 Seiten (300 €)', 'Sie liefern 40 Seiten mit Ampelfarben. Alle Ampeln stehen auf Gelb. Gelb kann man nicht widerlegen.', { kasse: -300, verd: -3 }],
+      ['Dem Team die Schuld geben', 'Sie leiten die Mail weiter, mit „z. K. und Erledigung“. Das Team erledigt nichts, nimmt es aber zur Kenntnis. Persönlich.', { streik: 7, verd: -2 }]],
+  miss: ['Ohne Antwort hat das Controlling selbst gerechnet. Demnach existiert Ihr Referat rechnerisch nicht mehr.', { ruf: -4, verd: 3 }] };
+c.xdez = { from: 'Haushaltsstelle', re: 'Dezemberfieber: 4.000 € Restmittel, verfallen heute', ic: 'amt',
+  t: 'in Ihrem Titel liegen noch 4.000 €. Was heute nicht ausgegeben ist, verfällt und fehlt Ihnen nächstes Jahr. Wir empfehlen nichts. Wir weisen nur darauf hin. Dringend.',
+  sig: 'Mit haushälterischen Grüßen',
+  o: [['Sinnlos ausgeben (Beamer, 9 Stück)', 'Neun Beamer. Sie haben keinen Raum mit freier Wand. Aber die Mittel sind „abgeflossen“, und nächstes Jahr gibt es wieder genauso viele.', { ruf: -1, verd: 3, kasse: 300 }],
+      ['Ehrlich zurückgeben', 'Sie geben das Geld zurück. Ihr Budget fürs nächste Jahr wird um genau diesen Betrag gekürzt, „weil Sie es ja nicht brauchen“. Sie waren ehrlich. Das wird Ihnen eine Lehre sein.', { kasse: -600, verd: -6 }],
+      ['Alles in Ausrüstung stecken', 'Capes, Helme, Stiefel, alles auf einmal bestellt, Lieferung „noch dieses Jahr“. Es kommt im März. Aber es kommt.', { gear: { all: 10 }, verd: 1 }]],
+  miss: ['Die Mittel sind verfallen. Nächstes Jahr bekommen Sie 4.000 € weniger. Die Haushaltsstelle nennt das „Anreiz“.', { kasse: -500 }] };
+c.xbeschw = { from: 'Herr Bräsig, Ihr Nachfolger', re: 'Beschwerde über die Referatsleitung (an die Referatsleitung)', ic: 'buerger',
+  t: 'ich möchte mich über meine vorgesetzte Stelle beschweren. Laut Dienstweg ist die Beschwerde bei der vorgesetzten Stelle einzureichen. Das sind Sie. Ich bitte um neutrale Prüfung und um Verständnis, dass ich Sie dabei nicht grüße.',
+  sig: '',
+  o: [['Beschwerde prüfen und abweisen', 'Sie prüfen gewissenhaft und stellen fest, dass Sie sich nichts vorzuwerfen haben. Herr Bräsig bekommt den Bescheid mit Rechtsbehelfsbelehrung. Der Widerspruch wäre bei Ihnen einzulegen.', { streik: 6, verd: -2 }],
+      ['Der Beschwerde stattgeben', 'Sie geben der Beschwerde gegen sich statt und rügen sich schriftlich. Die Rüge kommt in Ihre Akte. Herr Bräsig ist so verblüfft, dass er zwei Tage lang arbeitet.', { streik: -6, ruf: 2, kasse: 300 }],
+      ['Mediation mit Klangschale (900 €)', 'Nach drei Stunden haben Sie beide „gehört, was der andere braucht“. Er braucht einen anderen Chef. Sie brauchen 900 € zurück.', { kasse: -900, streik: -3 }]],
+  miss: ['Herr Bräsig hat die nächste Instanz angerufen. Die nächste Instanz ist im Urlaub, hat aber vorsorglich Ihnen die Schuld gegeben.', { streik: 8, verd: 3 }] };
+c.xagil = { from: 'Stabsstelle Transformation', re: 'Ihr Referat wird agil (ab Montag, verbindlich)', ic: 'norm',
+  t: 'im Rahmen von „Amt 2030“ arbeitet Ihr Referat ab Montag agil. Bitte benennen Sie einen Product Owner für die Weltrettung. Die Stehpulte kommen im dritten Quartal. Bis dahin stehen Sie bitte ohne.',
+  sig: 'Mit iterativen Grüßen',
+  o: [['Daily einführen (9 Uhr, 90 Minuten)', 'Das Daily dauert 90 Minuten, im Stehen. Am dritten Tag setzt sich Gigaman, aus Protest und weil der Akku leer ist. Die Stabsstelle meldet „hohe Beteiligung“.', { streik: 7, ruf: 2 }],
+      ['Klebezettel kaufen, sonst nichts ändern (80 €)', 'Die Wand ist jetzt bunt. Auf jedem Zettel steht ein Vorgang, der vorher in einer Akte stand. Die Stabsstelle macht ein Foto für den Newsletter.', { kasse: -80, ruf: 3 }],
+      ['Widerspruch: „Wir sind hoheitlich“', 'Sie schreiben, Weltrettung sei hoheitliches Handeln und daher nicht iterativ. Die Stabsstelle zieht sich zur Beratung zurück. Voraussichtlich bis 2030.', { verd: 2, streik: -3 }]],
+  miss: ['Sie wurden in Abwesenheit zum Scrum Master ernannt. Das Zertifikat kostet 1.100 € und ist Pflicht.', { kasse: -1100 }] };
+c.xpark = { from: 'Innerer Dienst', re: 'Ihr Parkplatz mit Namensschild', hero: 'mett', ic: 'amt',
+  t: 'als Referatsleitung steht Ihnen Parkplatz 3 zu. Dort parkt seit 2009 das MettMobil. MettMan verweist auf Gewohnheitsrecht und auf den Ölfleck, der „seiner“ sei. Bitte entscheiden Sie in eigener Sache.',
+  sig: 'Mit ordnungsgemäßen Grüßen',
+  o: [['Auf dem Parkplatz bestehen', 'Das Schild wird montiert. MettMan parkt jetzt quer davor, „nur kurz“, seit vier Tagen. Der Ölfleck ist größer geworden.', { st: -4, streik: 4, ruf: 1 }],
+      ['Großzügig verzichten', 'Sie verzichten und erwähnen das in jeder Besprechung. MettMan bringt Ihnen ein Mettbrötchen. Es liegt auf Ihrem Stuhl. Ohne Teller.', { st: 4, streik: -3 }],
+      ['Den Parkplatz an MettMan vermieten', 'MettMan zahlt 90 € im Monat für einen Platz, auf dem er schon stand. Er hat unterschrieben, ohne zu lesen. Jetzt sind Sie wirklich Führungskraft.', { kasse: 450, st: -2, verd: 2 }]],
+  miss: ['Der Innere Dienst hat den Platz anderweitig vergeben. Sie und MettMan parken jetzt beide im Halteverbot.', { kasse: -200, st: -2 }] };
+c.xsemi = { from: 'Fortbildungsreferat', re: 'Pflichtseminar „Wertschätzend abmahnen“ (2 Tage, Bad Salzuflen)', ic: 'norm',
+  t: 'Führungskräfte Ihrer Besoldungsgruppe müssen das Seminar „Wertschätzend abmahnen“ nachweisen. Inhalte: Ich-Botschaften, Sandwich-Methode, Rechtsfolgen. Rollenspiele sind verpflichtend, Humor ist nicht vorgesehen.',
+  sig: 'Mit achtsamen Grüßen',
+  o: [['Hinfahren (700 €)', 'Zwei Tage Stuhlkreis. Sie lernen die Sandwich-Methode: Lob, Abmahnung, Lob. Zurück im Amt wenden Sie sie an. Herr Bräsig hat nur das Brot gehört.', { kasse: -700, streik: -5 }],
+      ['Finn hinschicken', 'Finn kommt mit Zertifikat zurück und mahnt seitdem wertschätzend ab. Vor allem Sie. Auf TikTok.', { ruf: -3, streik: -2 }],
+      ['Online nebenher laufen lassen', 'Das Seminar läuft im Hintergrund, Kamera aus. Bei der Abschlussfrage sind Sie nicht da. Bestanden haben Sie trotzdem. Alle bestehen.', { verd: 2 }]],
+  miss: ['Ohne Nachweis dürfen Sie nicht mehr abmahnen. Das Team hat es am selben Tag erfahren. Vom Fortbildungsreferat. Per Rundmail.', { streik: 7 }] };
+c.xurlaub = { from: 'Gabi Wesselmann, Zimmer 214', re: 'Urlaubsantrag (Brückentag, eingereicht 2019)', ic: 'gabi',
+  t: 'ich habe für den Brückentag Urlaub beantragt. Das war 2019. Der Antrag liegt seitdem in Ihrem Eingang, genauer gesagt in dem Ihres Vorgängers. Den Locher vermisse ich übrigens auch noch. Ich erwähne das nur.',
+  sig: 'Mit Grüßen aus Zimmer 214',
+  o: [['Genehmigen', 'Genehmigt. Frau Wesselmann nimmt den Brückentag und hängt drei Wochen dran, „wegen der Überstunden seit 2019“. Rechnerisch stimmt das.', { streik: -6, kasse: -300 }],
+      ['Ablehnen: „dienstliche Belange“', 'Abgelehnt. Frau Wesselmann nickt und ist am Brückentag krank. Mit Attest. Vom Betriebsarzt, ihrem Schwager.', { streik: 5, verd: 1 }],
+      ['Brückentag für alle streichen, „aus Fairness“', 'Niemand bekommt frei. Das ist gerecht und wird Ihnen genau so ausgelegt. Im Flur hängt eine Karikatur. Sie sind gut getroffen.', { streik: 9, kasse: 500 }]],
+  miss: ['Der Antrag gilt nach fünf Jahren als genehmigt. Rückwirkend. Mit Zinsen in Form von Urlaubstagen.', { streik: 3, kasse: -400 }] };
+c.xpresse = { from: 'BLITZ-BLATT, Ressort Karriere', re: 'Porträt „Deutschlands härteste Führungskraft“', ic: 'presse',
+  t: 'wir porträtieren Führungskräfte, über die sich das Team anonym bei uns beschwert hat. Sie wurden dreimal genannt, bei drei Untergebenen. Möchten Sie sich äußern? Ein Foto haben wir schon.',
+  sig: 'Mit investigativen Grüßen',
+  o: [['Interview geben', 'Sie sagen: „Meine Tür steht immer offen.“ Das Blatt druckt daneben ein Foto Ihrer Tür. Mit dem Schild „Bin im Termin“.', { ruf: -3, st: { all: 1 } }],
+      ['Team zum Gruppenfoto antreten lassen', 'Alle lächeln. Finn hält ein Schild hoch, das man erst im Druck lesen kann. Das Blatt hat es vergrößert.', { ruf: -2, streik: 5 }],
+      ['Schweigegeld (600 €)', 'Das Porträt erscheint nicht. Dafür eines über „Deutschlands großzügigste Führungskraft“. Sie wissen, was es gekostet hat.', { kasse: -600, ruf: 4, verd: 3 }]],
+  miss: ['Das Porträt erschien ohne Ihre Stellungnahme. Dafür mit einer vom Team.', { ruf: -6, streik: 3 }] };
+
+const team = {
+  braesig: { name: 'Herr Bräsig', sub: 'Ihr Nachfolger auf Ihrem alten Stuhl. Macht alles wie Sie, nur langsamer.', ic: 'buerger', l: 60 },
+  gabi: { name: 'Gabi Wesselmann', sub: 'Zimmer 214, im Haus seit 1994. Vermisst einen Locher.', ic: 'gabi', l: 55 },
+  finn: { name: 'Finn', sub: 'Praktikant, Social Media. Duzt alle, auch Schriftsätze.', ic: 'finn', l: 70 },
+};
+const boss = [
+  { id: 'ueber', l: 'Überstunden anordnen („Ehrensache“)', d: 'Unbezahlt. Bringt Geld, kostet Laune.', fx: { kasse: 450 }, dl: -18,
+    r: { braesig: 'Herr Bräsig bleibt bis 19 Uhr und schafft in dieser Zeit so viel wie sonst bis 11.', gabi: 'Frau Wesselmann bleibt. Sie notiert die Minuten in einem Heft. Das Heft ist Band 4.', finn: 'Finn bleibt und streamt es. Titel: „POV: Dein Chef kennt das Arbeitszeitgesetz nicht“.' } },
+  { id: 'schuld', l: 'Schuld delegieren (Aktenvermerk)', d: 'Senkt den Verdacht. Es war jemand anderes.', fx: { verd: -6 }, dl: -22,
+    r: { braesig: 'Der Vermerk lautet: „Fehler entstand auf Sachbearbeitungsebene“. Herr Bräsig liest ihn zweimal. Die Sachbearbeitungsebene ist er.', gabi: 'Frau Wesselmann unterschreibt die Kenntnisnahme. Mit dem Zusatz „unter Protest“ und einem sehr spitzen Bleistift.', finn: 'Finn übernimmt sofort die Verantwortung. Er wusste nicht, wofür. Er fand das Wort gut.' } },
+  { id: 'lob', l: 'Lob einstreichen', d: 'Die Idee war nicht von Ihnen. Der Ruf schon.', fx: { ruf: 3 }, dl: -14,
+    r: { braesig: 'In der Runde bei der Amtsleitung sagen Sie „wir haben“. Gemeint ist „ich habe“. Gemacht hat es Herr Bräsig.', gabi: 'Frau Wesselmanns Ablagesystem heißt jetzt „Methode Referatsleitung“. Sie hat es 1996 erfunden.', finn: 'Finns Video hat zwei Millionen Aufrufe. Im Bericht steht Ihr Name. Finn steht unter „Technik“.' } },
+  { id: 'obst', l: 'Obstkorb hinstellen (120 €)', d: 'Hebt die Laune. Es sind vor allem Äpfel.', fx: { kasse: -120 }, dl: 16,
+    r: { braesig: 'Herr Bräsig nimmt die Banane und bedankt sich. Per Formblatt.', gabi: 'Frau Wesselmann fragt, ob der Korb das Gehalt ersetzen soll. Sie nimmt trotzdem zwei Äpfel. Für später.', finn: 'Finn postet den Korb. „Benefits“, mit Lachsmiley. Nett gemeint ist das nicht, aber er ist besser gelaunt.' } },
+];
+const lvl2 = {
+  urkunde: '<b>Sie werden befördert: Referatsleitung.</b><br>Fünf weitere Arbeitstage, drei Untergebene, ein Fenster.<br><br>Neu im Dienst:<br>· Programm <b>Team</b>: führen (der Fachbegriff lautet anders)<br>· Knopf <b>Delegieren</b> an jedem Vorgang (Taste D)<br>· Knopf <b>Absetzen</b> in der Heldenakte<br><br>Außerdem möchte Dr. Unheil Sie sprechen. Er klingt vertraut.',
+  over: '{n} hat eine Überlastungsanzeige gestellt. Dreifach, mit Durchschlag an den Personalrat. Ihr Name steht elfmal darin.',
+  fire: 'Sie überreichen das Formblatt „Einvernehmliche Trennung (einseitig)“. {n}: unterschreibt nach dem Hinweis, dass die Alternative ein Mitarbeitergespräch wäre. Der Spind wird bis Feierabend geräumt.',
+  del: ['Wird erledigt. Irgendwie.', 'Das war früher Ihr Job, oder?', 'Ich mach das. Aber ich merke mir das.'],
+  nodel: 'Niemand im Team ist noch belastbar genug zum Delegieren. Versuchen Sie es mit einem Obstkorb.',
+  ranks: [
+    { min: 380, t: 'Staatssekretär*in a. D.', s: 'Sie wurden so weit befördert, dass Sie niemandem mehr schaden können. Volle Bezüge, kein Aufgabenbereich. Dr. Unheil gratuliert als Erster. Er steht direkt neben Ihnen. Im Spiegel.' },
+    { min: 280, t: 'Abteilungsleitung (kommissarisch, auf Dauer)', s: 'Man traut Ihnen mehr zu. Mehr Leute vor allem. Ihre Nebentätigkeit bleibt genehmigt, sie gilt jetzt als „Drittmittelprojekt“.' },
+    { min: 180, t: 'Referatsleitung auf Bewährung', s: 'Das Team hat Sie beurteilt. Der Bogen hatte fünf Stufen. Für Sie wurde eine sechste ergänzt. Handschriftlich.' },
+    { min: -1e9, t: 'Zurück an den alten Schreibtisch', s: 'Die Beförderung wurde „im gegenseitigen Einvernehmen“ zurückgenommen. Auf Ihrem alten Stuhl sitzt Herr Bräsig. Er steht nicht auf.' },
+  ],
+};
+const scripted2 = { 11: ['m11urkunde', 'm11unheil'], 12: ['m12unheil'], 13: ['m13unheil'], 14: ['m14reise'], 15: ['m15final'] };
+Object.assign(scripted, scripted2);
+const random2 = Object.keys(c).filter(k => k[0] === 'x');
+
 const finale = {
   ok: '{top} geht allein ins Rathaus. Nach einer Stunde kommt Dr. Unheil heraus, gefesselt mit Aktenschnur. Die Ordner stehen wieder richtig, sogar die mit „Sch“. Die Stadt hat einen neuen Liebling. Und Sie haben 3.000 € gespart.',
   bad: '{top} geht allein ins Rathaus. Die Ausrüstung versagt schon im Treppenhaus. Dr. Unheil sortiert in Ruhe zu Ende und nimmt die Stempel mit. Das Standesamt traut seitdem nur noch nach Postleitzahl.',
@@ -528,6 +662,7 @@ const klammer = {
          presse: 'Die Pressestelle. Hier kaufen Sie Beliebtheit. Offiziell heißt das „Kommunikation“.',
          merch: 'Merch. Je beliebter der Held, desto mehr Socken. Verhandeln Sie mit Frau Li. Sie ist besser vorbereitet als Sie.',
          klein: 'Kleinkram-Anzeigen. Oben wird der Fundus zu Geld, unten kaufen Sie gebraucht. Beides endet mit der Frage nach dem letzten Preis.',
+         team: 'Ihr Team. Offiziell führen Sie hier. Inoffiziell auch, man nennt es nur anders. Zwei Maßnahmen pro Tag, danach greift die Fürsorgepflicht.',
          post: 'Die Post. Hier landet alles, was kein Vorgang ist und trotzdem Zeit kostet. Manches davon verkauft Ihnen etwas.' },
   post: ['Sie haben Post. Freuen Sie sich nicht zu früh.', 'Neue Nachricht im Programm „Post“. Der Betreff ist in Großbuchstaben. Das ist nie gut.', 'Es ist Post da. Ich habe sie nicht gelesen. Ich habe sie überflogen. Gründlich.'],
   save: 'Spielstand gesichert. Ein Ausdruck für die Akte ist dennoch anzufertigen.',
@@ -547,7 +682,7 @@ const ranks = [
   { min: -1e9, t: 'Versetzung in die Poststelle', s: 'Sie haben sich „stets bemüht“. Jeder, der Arbeitszeugnisse lesen kann, weiß, was das heißt.' },
 ];
 
-const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Mo', 'Di', 'Mi', 'Do', 'Fr'];
+const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Mo', 'Di', 'Mi', 'Do', 'Fr'];
 const okBtn = ['Zur Kenntnis genommen', 'Abheften', 'Na toll.', 'OK', 'Vermerkt', 'Weiter im Text', 'Aha.'];
 
 /* ---------- FristFuchs24: dubioser Newsletter, verkauft Zwischenbescheide ---------- */
@@ -592,10 +727,14 @@ const mails = {
     t: 'Hallo zusammen,<br>mein Locher ist weg. Grau, schwer, mit „GABI“ in Tipp-Ex. Er stand seit 1994 links neben dem Telefon.<br><br>Ich unterstelle niemandem etwas. Ich stelle nur fest, dass er weg ist, seit ein gewisser Held seinen Spind geräumt hat.<br><br>Bitte nicht „an alle“ antworten.<br><br><small>37 Personen haben an alle geantwortet.</small>', btn: 'An alle antworten' },
   abwesend: { from: 'Amtsleitung (Abwesenheitsnotiz)', re: 'Automatische Antwort: Ich bin nicht im Haus',
     t: 'Sehr geehrte Damen und Herren,<br>ich befinde mich bis auf Weiteres in einer Klausurtagung zum Thema „Erreichbarkeit“. Ihre Nachricht wird weder gelesen noch weitergeleitet.<br><br>In dringenden Fällen wenden Sie sich an meine Vertretung. Meine Vertretung ist auf derselben Klausurtagung.<br><br>Sie haben mir gar nicht geschrieben? Dann betrachten Sie dies als vorsorgliche Abwesenheit.', btn: 'Zur Kenntnis' },
+  glueck: { from: 'Amtsleitung (Serienbrief)', re: 'Herzlichen Glückwunsch, «Anrede» «Nachname»',
+    t: 'Sehr geehrte*r «Anrede» «Nachname»,<br>zu Ihrer Beförderung gratuliere ich Ihnen persönlich.<br><br>Mit der neuen Aufgabe wächst Ihre Verantwortung. Ihr Gehalt wächst zum nächstmöglichen Stichtag, der noch festgelegt wird. Ihr Büro bleibt dasselbe, bekommt aber ein anderes Türschild, sobald die Schilderstelle wieder besetzt ist.<br><br>Bitte sehen Sie von Rückfragen ab. Dieses Postfach wird nicht gelesen.', btn: 'Gerührt abheften' },
+  unheil: { ic: 'schurke', from: 'Dr. Unheil (gesendet von Ihrem Arbeitsplatz)', re: 'WG: WG: AW: Bitte um Rückruf',
+    t: 'Guten Tag,<br>bitte rufen Sie mich zurück. Sie erreichen mich unter Ihrer Durchwahl. Falls besetzt ist: Das sind Sie.<br><br>Diese Nachricht wurde von Ihrem Rechner gesendet, während Sie in der Kantine waren. Laut Kantine waren Sie nicht in der Kantine.<br><br>Dr. Unheil<br><small>Von meinem Diensttelefon gesendet. Also von Ihrem.</small>', btn: 'Das kann nicht sein' },
   umfrage: { from: 'Stabsstelle Betriebsklima', re: 'Anonyme Mitarbeiterbefragung (Ihre Personalnummer: 0001)',
     t: 'Liebe Sachbearbeitung,<br>wie zufrieden sind Sie? Bitte antworten Sie ehrlich. Die Befragung ist anonym. Wir haben sie nur an Sie geschickt.<br><br>Frage 1 von 94: Würden Sie Ihren Arbeitsplatz einem Feind empfehlen?<br><br>Die Ergebnisse werden in einem Workshop aufbereitet, in einem Bericht zusammengefasst und anschließend im Intranet nicht gefunden.', btn: 'Sehr zufrieden (Pflichtfeld)' },
 };
-const mailDays = { 1: ['it'], 2: ['ff0'], 3: ['kantine'], 5: ['locher'], 6: ['ff1'], 7: ['abwesend'], 9: ['umfrage'] };
+const mailDays = { 1: ['it'], 2: ['ff0'], 3: ['kantine'], 5: ['locher'], 6: ['ff1'], 7: ['abwesend'], 9: ['umfrage'], 11: ['glueck'], 13: ['unheil'] };
 
 /* ---------- Kleinkram-Anzeigen: Ankauf gebrauchter Ausrüstung ---------- */
 const kauf = [
@@ -622,5 +761,5 @@ const kauf = [
     bad: 'Die Reifen sind von einem Traktor. Kombi-Klaus verwandelt sich seitdem nur noch in etwas, das pflügt. Der Stadtpark sieht entsprechend aus.' },
 ];
 
-return { ff, mails, mailDays, kauf, heroes, rivals, cands, fundus0, shops, pr, li, buyers, scam, cases: c, scripted, perDay, random, finale, klammer, over, ranks, days, okBtn };
+return { team, boss, lvl2, random2, ff, mails, mailDays, kauf, heroes, rivals, cands, fundus0, shops, pr, li, buyers, scam, cases: c, scripted, perDay, random, finale, klammer, over, ranks, days, okBtn };
 })();

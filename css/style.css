@@ -258,6 +258,13 @@ b { font-weight: 700; }
 .port .frist { flex-wrap: wrap; } .port .frist .btn.zb { min-height: 24px; }
 .port .ffsteps { min-height: 84px; }
 
+/* Stufe 2 */
+.row .rb { display: flex; flex-direction: column; gap: 2px; flex: none; } .row .rb .btn { text-align: center; }
+.grp.g6 .ico { padding: 2px 0 3px; }
+.port .grp.g6 .ico { width: 43px; } .port .grp.g6 .ico span { font-size: 11px; padding: 0; } .port .grp.g6 .ico .n { right: 0; }
+.port .row .rb { flex-direction: row; }
+.mb .tx small { color: #808080; font-size: 11px; }
+
 /* Post und Ankauf */
 .item.mail img { width: 32px; height: 32px; flex: none; } .item.mail span { line-height: 13px; } .item.mail span b { font-weight: 400; } .item.mail.neu span, .item.mail.neu span b { font-weight: 700; }
 .item small { color: #808080; font-size: 11px; } .item.mail > small { flex: none; }

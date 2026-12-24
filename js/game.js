@@ -6,7 +6,8 @@ const $ = s => document.querySelector(s);
 const stage = $('#stage');
 const L = { pm: $('#l-pm'), app: $('#l-app'), cases: $('#l-cases'), kl: $('#l-kl'), modal: $('#l-modal'), full: $('#l-full') };
 { const d = document.createElement('div'); d.id = 'l-menu'; stage.appendChild(d); L.menu = d; }
-const KEY = 'nz-save-1', OKEY = 'nz-opt', DAYS = 10;
+const KEY = 'nz-save-1', OKEY = 'nz-opt';
+const nDays = () => (S && S.lvl === 2 ? 15 : 10), M2 = () => !!S && S.lvl === 2, dd = () => (M2() ? S.day - 8 : S.day);
 let S = null;
 const R = { modal: null, app: null, menu: null, bub: null, bubT: 0, tut: -1, spawn: 0, fresh: 0, prHero: null, mood: 0, splash: true, h: null, b: null };
 let opt = { mute: false, hot: false, mus: true };
@@ -153,10 +154,10 @@ function buildDay() {
   const d = S.day, ids = [];
   S.later = S.later.filter(l => { if (l.day <= d) { ids.push(l.id); return false; } return true; });
   (D.scripted[d] || []).forEach(id => ids.push(id));
-  const list = ids.filter(okCase), pool = D.random.filter(id => !S.used.includes(id) && okCase(id));
+  const list = ids.filter(okCase), free = a => a.filter(id => !S.used.includes(id) && okCase(id)); let pool = M2() ? free(D.random2) : free(D.random); if (M2() && pool.length < 3) pool = pool.concat(free(D.random));
   while (list.length < D.perDay(d) && pool.length) {
     const id = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; S.used.push(id);
-    const max = list[list.length - 1] === 'd10final' ? list.length - 1 : list.length;
+    const max = /final$/.test(list[list.length - 1] || '') ? list.length - 1 : list.length;
     list.splice(Math.floor(rnd() * (max + 1)), 0, id);
   }
   S.todo = list; S.total = list.length; S.doneToday = 0; S.open = [];
@@ -166,7 +167,7 @@ function startDay() {
   let neu = 0; for (let d = 1; d <= S.day; d++) (D.mailDays[d] || []).forEach(k => { if (mail(k)) neu++; });
   if (S.day >= 2) S.flags.ff = 1;
   save(); rAll();
-  if (S.day === 1 && !S.flags.tut) { R.tut = 0; tutStep(); } else say(`${D.days[S.day - 1]}, Tag ${S.day} von ${DAYS}. ${neu ? cos(K.post) : cos(K.neu)}`, 0, neu ? 7 : 5);
+  if (S.day === 1 && !S.flags.tut) { R.tut = 0; tutStep(); } else say(`${D.days[S.day - 1]}, Tag ${S.day} von ${nDays()}. ${neu ? cos(K.post) : cos(K.neu)}`, 0, neu ? 7 : 5);
 }
 function tutStep() {
   if (R.tut >= K.tut.length) { R.tut = -1; S.flags.tut = 1; R.bub = null; R.spawn = .6; rKl(); return; }
@@ -178,10 +179,10 @@ function spawn() {
   const id = S.todo.shift(), c = D.cases[id];
   let hid = c.hero || null;
   if (hid === '*') hid = pick(S.heroes.filter(h => H(h.id).solo && !h.leaving)).id;
-  const fr = Math.round((c.frist || 52) * (1 - (S.day - 1) * .025));
+  const fr = Math.round((c.frist || 52) * (1 - (dd() - 1) * .025));
   const used = S.open.map(o => o.slot); let slot = 0; while (used.includes(slot)) slot++;
   S.open.push({ id, hid, left: fr, total: fr, slot, n: ++S.nr });
-  R.fresh = S.nr; R.spawn = 15 - S.day * .5; snd('ding'); L.app.classList.remove('front');
+  R.fresh = S.nr; R.spawn = 15 - dd() * .5; snd('ding'); L.app.classList.remove('front');
   if ((S.day === 4 || S.day === 8) && S.doneToday === 1 && !S.flags['gpf' + S.day]) { S.flags['gpf' + S.day] = 1; setTimeout(gpf, 3500); }
   rCases(); rHud();
 }
@@ -201,12 +202,12 @@ function tick() {
 }
 const caseOpts = o => { const c = D.cases[o.id]; return c.cast ? S.cands.map(id => [`${H(id).name} einstellen`, H(id).hired, { hire: id }]) : c.o; };
 function closeCase(o) { S.open = S.open.filter(x => x !== o); S.doneToday++; }
-function choose(n, i) {
+function choose(n, i, pre) {
   const o = S.open.find(x => x.n === +n); if (!o || R.modal) return;
   const op = caseOpts(o)[i]; if (!op) return;
   let text = op[1], e = op[2];
   if (e.fn === 'solo') { const h = tops(); if (h.gear >= 45) { text = D.finale.ok; e = { ruf: 10, st: { top: 10 } }; } else { text = D.finale.bad; e = { ruf: -9, st: { top: -8 } }; } }
-  text = fill(text, o.hid);
+  text = (pre || '') + fill(text, o.hid);
   closeCase(o); S.done++;
   const ch = applyFx(e, o.hid), good = ch.filter(c => c[1]).length, badn = ch.length - good;
   snd(badn > good ? 'bad' : 'ok'); rCases(); rHud();
@@ -256,13 +257,13 @@ function endDay() {
   add('Gehälter, Miete, Kaffee, Formulare', -(S.heroes.reduce((a, h) => a + H(h.id).pay, 0) + 300));
   S.heroes = S.heroes.filter(h => { if (!h.leaving) return true; add(`<b>${H(h.id).name}</b> räumt den Spind. Der Locher fehlt seitdem.`); delete S.merch[h.id]; return false; });
   S.rivals.forEach(r => { r.status = clamp(r.status + ri(-1, 3)); });
-  S.prLeft = 2; S.klLeft = 2; S.sum = sum;
+  S.prLeft = 2; S.klLeft = 2; S.tmLeft = 2; S.sum = sum; (S.team || []).forEach(t => { t.l = clamp(t.l + 4); });
   snd('cash');
-  const body = `<div class="rl">${lines.map((l, i) => `<div style="animation-delay:${i * .22}s"><span>${l[0]}</span>${l[1] ? `<i class="${l[1] > 0 ? 'g' : 'r'}">${sg(l[1])} €</i>` : ''}</div>`).join('')}<div class="sum" style="animation-delay:${lines.length * .22}s"><span>Tagesergebnis</span><i class="${sum >= 0 ? 'g' : 'r'}">${sg(sum)} €</i></div></div><div class="mbb" style="padding-top:8px"><button class="btn def" data-act="close">${S.day >= DAYS ? 'Akte schließen' : 'Feierabend'}</button></div>`;
-  R.modal = { html: dlg(`Tagesabschluss – ${D.days[S.day - 1]}, Tag ${S.day} von ${DAYS}`, body, '', 'rep'), then: () => { const k = dead(); if (k) return ending(k); S.phase = 'abend'; save(); rAll(); say(cos(K.abend), 0, 7); } };
+  const body = `<div class="rl">${lines.map((l, i) => `<div style="animation-delay:${i * .22}s"><span>${l[0]}</span>${l[1] ? `<i class="${l[1] > 0 ? 'g' : 'r'}">${sg(l[1])} €</i>` : ''}</div>`).join('')}<div class="sum" style="animation-delay:${lines.length * .22}s"><span>Tagesergebnis</span><i class="${sum >= 0 ? 'g' : 'r'}">${sg(sum)} €</i></div></div><div class="mbb" style="padding-top:8px"><button class="btn def" data-act="close">${S.day >= nDays() ? 'Akte schließen' : 'Feierabend'}</button></div>`;
+  R.modal = { html: dlg(`Tagesabschluss – ${D.days[S.day - 1]}, Tag ${S.day} von ${nDays()}`, body, '', 'rep'), then: () => { const k = dead(); if (k) return ending(k); S.phase = 'abend'; save(); rAll(); say(cos(K.abend), 0, 7); } };
   rAll(); rModal();
 }
-function nextDay() { if (S.phase !== 'abend') return; if (S.day >= DAYS) return ending('ende'); S.day++; R.wArm = R.wVerd = R.wStreik = 0; startDay(); }
+function nextDay() { if (S.phase !== 'abend') return; if (S.day >= nDays()) return ending(M2() ? 'ende2' : 'ende'); S.day++; R.wArm = R.wVerd = R.wStreik = 0; startDay(); }
 
 /* ---------- Anzeige ---------- */
 const nr = o => `${String(o.n).padStart(4, '0')}/${S.day}`;
@@ -277,10 +278,11 @@ function rHud() {
     <div class="cell ${S.ruf <= 20 ? 'alarm' : ''}">Ruf ${bar(S.ruf)}<b>${S.ruf}</b></div>
     <div class="cell ${S.verd >= 75 ? 'alarm' : ''}">Verdacht ${bar(S.verd, 'r')}<b>${S.verd}</b></div>
     <div class="cell ${S.streik >= 75 ? 'alarm' : ''}">${PORT ? 'Streik' : 'Streiklaune'} ${bar(S.streik, 'r')}<b>${S.streik}</b></div>
-    ${S.phase === 'abend' ? `<button class="btn def" data-act="next">${S.day >= DAYS ? 'Zur Abschlussprüfung ▶' : 'Nächster Arbeitstag ▶'}</button>` : `<div class="cell" style="margin-left:auto">Vorgänge <b>${post}</b></div>`}`;
+    ${S.phase === 'abend' ? `<button class="btn def" data-act="next">${S.day >= nDays() ? 'Zur Abschlussprüfung ▶' : 'Nächster Arbeitstag ▶'}</button>` : `<div class="cell" style="margin-left:auto">Vorgänge <b>${post}</b></div>`}`;
   const icons = PORT ? [['akte', 'Akte'], ['presse', 'Presse'], ['merch', 'Merch'], ['klein', 'Anzeigen', S.fundus.length], ['post', 'Post', unread()]] : [['akte', 'Heldenakte'], ['presse', 'Pressestelle'], ['merch', 'Merch'], ['klein', 'Kleinkram-Anzeigen', S.fundus.length], ['post', 'Post', unread()]];
-  L.pm.innerHTML = win('pm', PORT ? 'Amt für Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten', `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${DAYS} · ${clockStr()} Uhr</span></div><div class="hud">${hud}</div>`)
-    + win('grp', 'Programme', `<div class="gb">${icons.map(i => `<div class="ico" data-act="app" data-arg="${i[0]}"><img src="${ico(i[0])}"><span>${i[1]}</span>${i[2] ? `<b class="n">${i[2]}</b>` : ''}</div>`).join('')}</div>`);
+  if (M2()) icons.push(['team', 'Team']);
+  L.pm.innerHTML = win('pm', PORT ? (M2() ? 'Referatsleitung Heldenangelegenh.' : 'Amt für Heldenangelegenheiten') : (M2() ? 'Programm-Manager – Referatsleitung Heldenangelegenheiten' : 'Programm-Manager – Amt für Heldenangelegenheiten'), `<div class="menubar">${m('datei', 'Datei')}${m('opt', 'Optionen')}${m('hilfe', 'Hilfe')}<span class="clock">${D.days[S.day - 1]}, Tag ${S.day}/${nDays()} · ${clockStr()} Uhr</span></div><div class="hud">${hud}</div>`)
+    + win('grp' + (M2() ? ' g6' : ''), 'Programme', `<div class="gb">${icons.map(i => `<div class="ico" data-act="app" data-arg="${i[0]}"><img src="${ico(i[0])}"><span>${i[1]}</span>${i[2] ? `<b class="n">${i[2]}</b>` : ''}</div>`).join('')}</div>`);
   L.menu.innerHTML = drop;
   { const d = L.menu.firstChild, o = L.pm.querySelector('.menubar span.on'); if (d && o) { let x = 0, y = o.offsetHeight, el = o; while (el && el !== stage) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } d.style.left = Math.min(x, (PORT ? 320 : 640) - d.offsetWidth - 2) + 'px'; d.style.top = y + 'px'; } }
 }
@@ -289,8 +291,8 @@ function caseHtml(o, top, idx) {
   const cards = c.cast ? `<div class="cands">${S.cands.map(id => `<div class="cand"><img src="${por(id)}"><b>${H(id).name}</b><br>${H(id).cv}</div>`).join('')}</div>` : '';
   const f = clamp(1 - o.left / o.total, 0, 1);
   const body = `<div class="cb"><div class="ch"><img src="${img}"><div><b>Von:</b> ${fill(c.from, o.hid)}<br><b>Betreff:</b> ${fill(c.re, o.hid)}</div></div>
-    <div class="ct">${c.ic === 'finn' ? 'Hi,' : 'Sehr geehrte Sachbearbeitung,'}<br>${fill(c.t, o.hid)}${cards}<div class="sig">${c.sig || ''}</div></div>
-    <div class="frist">Frist: <div class="prog ${f > .72 ? 'hotp' : ''}"><i style="width:calc(${f * 100}% - 2px)"></i></div>${o.zb ? '<span class="zbst">Zwischenbescheid erteilt</span>' : S.flags.ff ? `<button class="btn sm zb" data-act="zb" data-arg="${o.n}" title="Zwischenbescheid: setzt die Frist zurück">Wegatmen (${S.zb || 0})</button>` : ''}</div></div>
+    <div class="ct">${c.ic === 'finn' ? 'Hi,' : M2() ? 'Sehr geehrte Referatsleitung,' : 'Sehr geehrte Sachbearbeitung,'}<br>${fill(c.t, o.hid)}${cards}<div class="sig">${c.sig || ''}</div></div>
+    <div class="frist">Frist: <div class="prog ${f > .72 ? 'hotp' : ''}"><i style="width:calc(${f * 100}% - 2px)"></i></div>${M2() && !c.nodel ? `<button class="btn sm zb" data-act="deleg" data-arg="${o.n}" title="Ein Untergebener entscheidet. Irgendwie.">Delegieren</button>` : ''}${o.zb ? '<span class="zbst">Zwischenbescheid erteilt</span>' : S.flags.ff ? `<button class="btn sm zb" data-act="zb" data-arg="${o.n}" title="Zwischenbescheid: setzt die Frist zurück">Wegatmen (${S.zb || 0})</button>` : ''}</div></div>
     <div class="cbtns">${opts.map((op, i) => `<button class="btn" data-act="opt" data-arg="${o.n},${i}">${top ? `<u>${i + 1}</u>&nbsp; ` : ''}${fill(op[0], o.hid)}</button>`).join('')}</div>`;
   return win(`case ${top ? '' : 'off'} ${R.fresh === o.n ? 'new' : ''}`, `Vorgang ${nr(o)}`, body, `--s:${PORT ? idx : o.slot}`, `data-n="${o.n}"`);
 }
@@ -318,7 +320,7 @@ function rApp() {
   let title, body;
   if (R.app === 'akte') {
     title = 'Heldenakte – [PERSONAL.DBF]';
-    body = S.heroes.map(h => { const d = H(h.id); return `<div class="row"><img src="${por(h.id)}"><div class="nm"><b>${d.name}</b>${h.leaving ? ' (räumt den Spind)' : ''}<small>${d.sub}</small></div><div class="bars"><div><span>Beliebtheit</span>${bar(h.status)}</div><div><span>Ausrüstung</span>${bar(h.gear, 'b')}</div></div><button class="btn sm" data-act="shop" data-arg="${h.id}">Ausrüsten…</button></div>`; }).join('')
+    body = S.heroes.map(h => { const d = H(h.id); return `<div class="row"><img src="${por(h.id)}"><div class="nm"><b>${d.name}</b>${h.leaving ? ' (räumt den Spind)' : ''}<small>${d.sub}</small></div><div class="bars"><div><span>Beliebtheit</span>${bar(h.status)}</div><div><span>Ausrüstung</span>${bar(h.gear, 'b')}</div></div><div class="rb"><button class="btn sm" data-act="shop" data-arg="${h.id}">Ausrüsten…</button>${M2() ? `<button class="btn sm" data-act="fire" data-arg="${h.id}" ${h.leaving || S.heroes.filter(x => !x.leaving).length <= 2 ? 'disabled' : ''}>Absetzen</button>` : ''}</div></div>`; }).join('')
       + `<div class="note">Gut ausgerüstete Helden schaffen ihre Einsätze. Die anderen schaffen Kollateralschäden.</div>`;
   } else if (R.app === 'presse') {
     title = 'Pressestelle – [HELDEN-CHARTS.TXT]';
@@ -330,6 +332,10 @@ function rApp() {
     title = 'Merch – [SOCKEN.XLS]';
     body = `<div class="note">Fan-Socken, Verkaufspreis amtlich festgesetzt auf 4,99 €. Je beliebter der Held, desto mehr Paare.</div>` + S.heroes.map(h => { const d = H(h.id), m = S.merch[h.id];
       return `<div class="row"><img src="${por(h.id)}"><div class="nm"><b>${d.name}</b><small>${m ? `Einkauf ${m.p.toFixed(2).replace('.', ',')} € je Paar · Güte ${m.q} % · bringt etwa ${eur(merchInc(h, m))} am Tag` : 'Noch keine Kollektion. Die Konkurrenz hat schon Bettwäsche.'}</small></div>${m ? '<b>läuft</b>' : `<button class="btn sm" data-act="haggle" data-arg="${h.id}">Auflegen (500 €)…</button>`}</div>`; }).join('');
+  } else if (R.app === 'team') {
+    title = 'Team – [UNTERGEB.DBF]';
+    body = `<div class="note">Ihre Untergebenen. Führungsmaßnahmen heute: <b>${S.tmLeft} von 2</b>. Wer keine Laune mehr hat, schreibt eine Überlastungsanzeige.</div>` + S.team.map(t => { const d = D.team[t.id]; return `<div class="row"><img src="${ico(d.ic)}"><div class="nm"><b>${d.name}</b><small>${d.sub}</small></div><div class="bars"><div><span>Laune</span>${bar(t.l, t.l < 25 ? 'r' : '')}</div></div><div class="rb"><button class="btn sm" data-act="lead" data-arg="${t.id}" ${S.tmLeft ? '' : 'disabled'}>Führen…</button></div></div>`; }).join('')
+      + `<div class="note">Tipp der Personalstelle: Delegieren Sie Vorgänge. Das kostet nur die Laune anderer.</div>`;
   } else if (R.app === 'post') {
     title = 'Post – [EINGANG.MBX]';
     const ms = S.mails || [];
@@ -344,6 +350,11 @@ function rApp() {
 function shopDlg(hid) {
   const d = H(hid);
   R.modal = { html: dlg(`Bestellung: ${d.gearName}`, `<div class="mb"><img src="${por(hid)}" style="width:48px;height:48px;border:1px solid #000"><div class="tx">Neue Ausrüstung für <b>${d.name}</b>. Die alte wandert in den Fundus. Bei wem bestellen Sie?</div></div><div class="mbb col">${D.shops.map(s => `<button class="btn" data-act="buy" data-arg="${hid},${s.id}"><b>${s.n} – ${eur(s.cost)}</b><br><span style="font-weight:400">${s.d}</span></button>`).join('')}<button class="btn" data-act="close" style="text-align:center">Lieber doch nicht</button></div>`, 'width:400px'), then: () => rAll() };
+  rModal();
+}
+function leadDlg(tid) {
+  const d = D.team[tid];
+  R.modal = { html: dlg(`Führungsmaßnahme: ${d.name}`, `<div class="mb"><img src="${ico(d.ic)}"><div class="tx">Wie möchten Sie <b>${d.name}</b> heute führen? Die Maßnahme wird dokumentiert. Von ${d.name}.</div></div><div class="mbb col">${D.boss.map(b => `<button class="btn" data-act="boss" data-arg="${tid},${b.id}"><b>${b.l}</b><br><span style="font-weight:400">${b.d}</span></button>`).join('')}<button class="btn" data-act="close" style="text-align:center">Heute mal nicht</button></div>`, 'width:400px'), then: () => rAll() };
   rModal();
 }
 function haggleDlg() {
@@ -392,13 +403,15 @@ function ffPay(k) {
 function ending(kind) {
   const ch = charts(), pos = ch.findIndex(x => x.own) + 1, own = S.heroes.reduce((a, h) => a + h.status, 0);
   S.score = 0; const score = S.score = Math.round(S.kasse / 100 + S.ruf * 2 + own / 2 + (pos === 1 ? 40 : pos === 2 ? 20 : 0) - S.verd - S.streik / 2 - S.miss * 5);
-  const ov = D.over[kind], rk = D.ranks.find(r => score >= r.min);
+  const lv2 = M2(); if (lv2) S.score = S.score + Math.round(S.team.reduce((a, t) => a + t.l, 0) / 6); const score2 = S.score;
+  const ov = D.over[kind], rk = (lv2 ? D.lvl2.ranks : D.ranks).find(r => score2 >= r.min);
   S.phase = 'end'; S.over = kind; store.del(KEY); R.modal = null; R.bub = null; R.app = null;
-  const rows = [['Kasse', eur(S.kasse)], ['Ruf des Amts', S.ruf], ['Verdacht der Innenrevision', S.verd], ['Streiklaune', S.streik], ['Bester Held in den Charts', pos ? `Platz ${pos}` : '–'], ['Vorgänge erledigt / Fristen versäumt', `${S.done} / ${S.miss}`], ['Punkte laut Beurteilungsbogen', score]];
-  L.full.innerHTML = dlg(ov ? 'Probezeit vorzeitig beendet' : 'Abschlussprüfung durch den Rechnungshof', `<div class="cb2"><h1>DIENSTZEUGNIS</h1><h2>Amt für Heldenangelegenheiten · ${ov ? `ausgeschieden an Tag ${S.day} von ${DAYS}` : `${DAYS} von ${DAYS} Arbeitstagen überstanden`}</h2>
+  const rows = [['Kasse', eur(S.kasse)], ['Ruf des Amts', S.ruf], ['Verdacht der Innenrevision', S.verd], ['Streiklaune', S.streik], ['Bester Held in den Charts', pos ? `Platz ${pos}` : '–'], ['Vorgänge erledigt / Fristen versäumt', `${S.done} / ${S.miss}`], ['Punkte laut Beurteilungsbogen', score2]];
+  if (lv2) rows.splice(4, 0, ['Laune des Teams', Math.round(S.team.reduce((a, t) => a + t.l, 0) / S.team.length)], ['Nebentätigkeit', kind === 'ende2' ? 'Erzschurke (genehmigt)' : 'wird geprüft']);
+  L.full.innerHTML = dlg(ov ? (lv2 ? 'Führungsaufgabe vorzeitig beendet' : 'Probezeit vorzeitig beendet') : lv2 ? 'Beurteilung der Führungskraft (durch das Team)' : 'Abschlussprüfung durch den Rechnungshof', `<div class="cb2"><h1>DIENSTZEUGNIS</h1><h2>Amt für Heldenangelegenheiten · ${ov ? `${lv2 ? 'Referatsleitung · ' : ''}ausgeschieden an Tag ${S.day} von ${nDays()}` : `${lv2 ? 'Referatsleitung · ' : ''}${nDays()} von ${nDays()} Arbeitstagen überstanden`}</h2>
     <div class="rank">${ov ? ov.t : rk.t}</div><p>${ov ? ov.s : rk.s}</p>
     <table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
-    <img class="seal" src="${pic('seal', A.seal)}"></div><div class="mbb" style="padding-top:8px"><button class="btn def" data-act="new">Neue Probezeit beantragen</button><button class="btn" data-act="quit">Zum Titelbild</button></div>`, '', 'cert');
+    <img class="seal" src="${pic('seal', A.seal)}"></div><div class="mbb" style="padding-top:8px">${kind === 'ende' ? '<button class="btn def" data-act="promo">Beförderung annehmen ▶</button><button class="btn" data-act="new">Neue Probezeit</button>' : '<button class="btn def" data-act="new">Neue Probezeit beantragen</button>'}<button class="btn" data-act="quit">Zum Titelbild</button></div>`, '', 'cert');
   L.full.classList.add('on'); rAll(); snd(ov ? 'chord' : 'tada');
 }
 function title() {
@@ -407,7 +420,7 @@ function title() {
   L.full.innerHTML = `<div class="splash">
     <div class="stamp">NICHT<br>ZUSTÄNDIG!</div>
     <div class="sub">Die Superhelden-Verwaltungs-Simulation</div>
-    ${win('smenu', 'Dienstantritt', `<p>Die Welt geht unter. Bitte ziehen Sie eine Nummer.</p><div class="mbb col"><button class="btn def" data-act="new">Dienst antreten</button>${has ? `<button class="btn" data-act="cont">Dienst fortsetzen (Tag ${sv.day} von ${DAYS})</button>` : ''}</div>`)}
+    ${win('smenu', 'Dienstantritt', `<p>Die Welt geht unter. Bitte ziehen Sie eine Nummer.</p><div class="mbb col"><button class="btn def" data-act="new">Dienst antreten</button>${has ? `<button class="btn" data-act="cont">Dienst fortsetzen (Tag ${sv.day} von ${sv.lvl === 2 ? 15 : 10})</button>` : ''}</div>`)}
     <div class="bub">${cos(K.splash)}</div><img class="kl" src="${klImg(1)}" data-act="splashkl">
   </div>`;
   L.full.classList.add('on'); rAll();
@@ -430,6 +443,31 @@ const acts = {
   about() { R.menu = null; rHud(); note('info', 'Info über Programm-Manager', '<b>HELDOS 3.11 für Arbeitsgruppen</b><br>Dieses Produkt ist lizenziert für: Amt für Heldenangelegenheiten<br><br>Erweiterter Modus für 386-PCs<br>Arbeitsspeicher: 412 KB frei<br>Systemressourcen: 3 % frei (wie Ihr Budget)', null, () => rAll(), 'OK'); },
   kl() { R.menu = null; rHud(); say(cos(K.tips), 0, 8); },
   splashkl() { const b = L.full.querySelector('.bub'); if (b) b.textContent = cos(K.splash); snd('click'); },
+  promo() {
+    if (!S || S.over !== 'ende') return;
+    S.lvl = 2; S.day = 11; S.over = null; S.phase = 'day'; S.tmLeft = 2; S.team = Object.keys(D.team).map(id => ({ id, l: D.team[id].l }));
+    R.splash = false; L.full.classList.remove('on'); L.full.innerHTML = ''; snd('tada'); startDay();
+    note('ok', 'Ernennungsurkunde (Ausfertigung 1 von 7)', D.lvl2.urkunde, null, () => { rAll(); }, 'Dienst antreten');
+  },
+  lead(tid) { if (!S.tmLeft) return; snd('click'); leadDlg(tid); },
+  boss(arg) {
+    const [tid, bid] = arg.split(','), t = S.team.find(x => x.id === tid), b = D.boss.find(x => x.id === bid), d = D.team[tid]; if (!t || !b || !S.tmLeft) return;
+    S.tmLeft--; const ch = applyFx(b.fx); t.l = clamp(t.l + b.dl); ch.push([`Laune ${d.name} ${sg(b.dl)}`, b.dl > 0]);
+    let text = b.r[tid], over = false;
+    if (t.l <= 0) { over = true; t.l = 45; S.verd = clamp(S.verd + 8); S.streik = clamp(S.streik + 8); text += '<br><br>' + D.lvl2.over.replace('{n}', d.name); ch.push(['Verdacht +8', false], ['Streiklaune +8', false]); }
+    snd(b.dl > 0 ? 'ok' : 'stamp'); note(over ? 'warn' : 'info', `Führungsmaßnahme: ${d.name}`, text, ch, after);
+  },
+  deleg(n) {
+    const o = S.open.find(x => x.n === +n); if (!o || R.modal || !M2() || D.cases[o.id].nodel) return;
+    const t = S.team.slice().sort((a, b) => b.l - a.l)[0]; if (!t || t.l < 15) return say(D.lvl2.nodel, 1, 6);
+    const ops = caseOpts(o), i = Math.floor(Math.random() * ops.length), d = D.team[t.id]; t.l = clamp(t.l - 15);
+    choose(o.n, i, `<b>${d.name}:</b> „${cos(D.lvl2.del)}“<br><b>Entscheidung:</b> ${fill(ops[i][0], o.hid)}<br><small>(Laune ${d.name} −15)</small><br><br>`);
+  },
+  fire(hid) {
+    const h = hero(hid); if (!h || h.leaving || !M2() || S.heroes.filter(x => !x.leaving).length <= 2) return;
+    h.leaving = 1; S.kasse -= 600; S.streik = clamp(S.streik + 8); S.ruf = clamp(S.ruf - 2);
+    snd('stamp'); note('warn', 'Personalmaßnahme', D.lvl2.fire.replace('{n}', H(hid).name), [['Kasse −600 € (Abfindung)', false], ['Streiklaune +8', false], ['Ruf −2', false], [`${H(hid).name} scheidet aus (spart ${eur(H(hid).pay)} am Tag)`, true]], after);
+  },
   mread(k) { const m = (S.mails || []).find(x => x.k === k); if (!m) return; m.read = 1; save(); rHud(); rApp(); mailDlg(k); },
   mclose() { R.modal = null; rModal(); snd('click'); rAll(); },
   kauf(i) {
@@ -512,6 +550,7 @@ addEventListener('keydown', e => {
   if (R.modal || R.splash || (S && S.phase === 'end')) { if (e.key === 'Enter') { const b = (R.modal ? L.modal : L.full).querySelector('.btn.def'); if (b) b.click(); } return; }
   if (R.tut >= 0) { if (e.key === 'Enter') acts.tut(); return; }
   if (S && S.phase === 'day' && S.open.length && /^[wW]$/.test(e.key) && S.flags.ff) return acts.zb(S.open[S.open.length - 1].n);
+  if (S && S.phase === 'day' && S.open.length && /^[dD]$/.test(e.key) && M2()) return acts.deleg(S.open[S.open.length - 1].n);
   if (S && S.phase === 'day' && S.open.length && /^[123]$/.test(e.key)) choose(S.open[S.open.length - 1].n, +e.key - 1);
 });
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); addEventListener('load', fit);
